@@ -8251,7 +8251,7 @@ function note(cls,svg,read,click){
  let el=null,state='off',anim=null;
  const mk=()=>{const b=getBox();if(!b)return null;if(el&&el.parentNode===b)return el;
   el=document.createElement('button');el.className='sna '+cls;el.innerHTML='<i>'+svg+'</i><span><small></small><b></b></span>';el.onclick=click;b.appendChild(el);return el};
- const show=()=>{const e=mk();if(!e)return;if(anim){anim.cancel();anim=null}
+ const show=()=>{const e=mk();if(!e)return;if(anim){anim.cancel();anim=null}e.getAnimations().forEach(a=>a.cancel());
   e.style.display='';e.style.height='';e.style.marginBottom='';state='in';
   anim=e.animate([{transform:'translateX(110%)',opacity:0},{transform:'translateX(-6px)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});
   anim.onfinish=()=>{anim=null;state='on'}};
@@ -8261,9 +8261,11 @@ function note(cls,svg,read,click){
   anim.onfinish=()=>{if(state!='out')return;
    /* el hueco se cierra suavemente para que los demás avisos no den un salto */
    anim=e.animate([{height:h+'px',marginBottom:'0px'},{height:'0px',marginBottom:'-8px'}],{duration:200,easing:'ease-out',fill:'forwards'});
-   anim.onfinish=()=>{if(state!='out')return;anim=null;e.style.display='none';state='off'}}};
+   anim.onfinish=()=>{if(state!='out')return;anim=null;e.getAnimations().forEach(a=>a.cancel());e.style.display='none';state='off'}}};
+ const reset=()=>{anim=null;if(el){el.getAnimations().forEach(a=>a.cancel());el.style.display='none'}state='off'};
  return ()=>{try{
-  const r=gameOn()&&S?read():null;
+  if(!(gameOn()&&S)){if(state!='off')reset();return}
+  const r=read();
   if(r&&(state=='off'||state=='out'))show();else if(!r&&(state=='in'||state=='on'))hide();
   if(el&&r){const s=el.querySelector('small'),b=el.querySelector('b');
    if(s.textContent!==r.label)s.textContent=r.label;if(b.textContent!==r.text)b.textContent=r.text;
