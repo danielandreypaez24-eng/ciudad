@@ -861,7 +861,9 @@ let SCR=null;
 const count=t=>S.b.filter(b=>b.type==t).length;
 const E=()=>{const e=S.b.find(b=>b.type=='est');return e?(e.lv||1):1};
 const maxLv=()=>E()+1; /* sin tope fijo: el máximo real de cada edificio lo marca cuántos niveles tenga en LV */
-const lvCap=b=>b.type=='alr'?(E()>=5?3:E()>=4?2:1):maxLv();
+/* Nivel de establecimiento que pide cada mejora de almacén a partir del nivel 6 (niveles 2 a 5: nivel de destino - 1) */
+const ESTREQ={als:{6:5,7:5,8:6},alf:{6:5,7:5,8:6,9:6}};
+const lvCap=b=>{if(b.type=='alr')return E()>=5?3:E()>=4?2:1;const r=ESTREQ[b.type];if(!r)return maxLv();let m=Math.min(maxLv(),5);for(let n=6;r[n]!==undefined;n++){if(r[n]<=E())m=n;else break}return m};
 const DECO=['rdt','rdp','lnt','bsr','bsm','bsa','bsd'],UNL={alr:4,lnt:3,bsr:2,bsm:2,bsa:2,bsd:2,rdt:1,rdp:1};
 const DECL={alr:()=>E()>=4?1:0,rdt:()=>10,rdp:()=>10,lnt:()=>E()>=3?3:0,bsr:()=>E()>=2?3:0,bsm:()=>E()>=2?3:0,bsa:()=>E()>=2?3:0,bsd:()=>E()>=2?10:0};
 /* Cantidades máximas por nivel del establecimiento. Nivel 4: +1 almacén solar. Nivel 5: +1 torre solar, torre filar, almacén filar, campamento, torre mineral, centro de héroes y almacén de recursos (y +15 muros, ver DECL.mur). */
@@ -1076,7 +1078,7 @@ function upBlock(b){const l=L(b),cur=LV[b.type][l-1],nx=LV[b.type][l];
  const lock=l>=lvCap(b),rs=rowsOf(b.type,cur,nx);
  return `<div class="sx">Mejora a nivel ${l+1}</div><div class="cmpg">${rs.map(r=>`<div class="cmr"><span class="m">${r[0]}</span><span class="cp0">${r[1]}</span><span class="ar">→</span><span class="cp1">${r[2]}</span></div>`).join('')}</div>
  <div class="uc"><div><span class="m">Costo</span><div class="cost">${chipsCost(nx.cost)}</div></div><div><span class="m">Construcción</span><b>${ft(nx.bt)}</b></div></div>
- ${lock?'<div class="note">Requiere establecimiento nivel '+(b.type=='alr'?l+3:l)+'</div>':''}<button class="pri" ${lock||!can(nx.cost)?'disabled':''} onclick="upg(${b.id})">Mejorar a nivel ${l+1}</button>`}
+ ${lock?'<div class="note">Requiere establecimiento nivel '+((ESTREQ[b.type]&&ESTREQ[b.type][l+1])||(b.type=='alr'?l+3:l))+'</div>':''}<button class="pri" ${lock||!can(nx.cost)?'disabled':''} onclick="upg(${b.id})">Mejorar a nivel ${l+1}</button>`}
 function head(b,sub){return `<div class="uh"><div class="ib big">${icL(b.type,L(b),30)}</div><div class="uhi"><h2>${NM[b.type]}</h2><span class="lvp"><span class="pips">${pipsN(LV[b.type].length,L(b))}</span><b>Nivel ${L(b)}</b></span><span class="m">${sub}</span></div></div><!--E-->`}
 function tower(b){const st=b.type=='als'||b.type=='alf',c=b.type=='als'?'solar':'filar';
  modal(head(b,st?'Capacidad '+c:ptxt(b))+(st?capBar(c)+'<p></p>':'')+upBlock(b))}
@@ -5707,8 +5709,8 @@ const V={
  est:{2:{bt:60},3:{bt:180},4:{bt:300},5:{bt:360}},
  sol:[{c:{filar:50},bt:5},{c:{filar:100},bt:15,t:5,a:2,cap:5},{c:{filar:130},bt:30,t:4,a:3,cap:5},{c:{filar:180,recursos:25},bt:42,t:4,a:4,cap:8},{c:{filar:240,recursos:50},bt:67,t:3,a:5,cap:10}],
  fil:[{c:{solar:100},bt:15},{c:{solar:150},bt:30,t:9,a:2,cap:2},{c:{solar:200},bt:60,t:8,a:2,cap:2},{c:{solar:330,recursos:30},bt:90,t:9,a:3,cap:3},{c:{solar:420,recursos:80},bt:120,t:8,a:3,cap:4}],
- als:[{c:{filar:50},bt:25},{c:{filar:100},bt:50,cap:100},{c:{filar:180},bt:70,cap:125},{c:{filar:240,recursos:100},bt:110,cap:170},{c:{filar:280,recursos:150},bt:160,cap:230}],
- alf:[{c:{solar:100},bt:25},{c:{solar:180},bt:60,cap:30},{c:{solar:260},bt:90,cap:50},{c:{solar:400,recursos:50},bt:168,cap:70},{c:{solar:450,recursos:150},bt:270,cap:100}],
+ als:[{c:{filar:50},bt:25},{c:{filar:100},bt:50,cap:100},{c:{filar:180},bt:70,cap:125},{c:{filar:240,recursos:100},bt:110,cap:170},{c:{filar:280,recursos:150},bt:160,cap:230},{c:{filar:300,recursos:200},bt:220,cap:250},{c:{filar:450,recursos:350,diamantino:5},bt:280,cap:300},{c:{filar:490,recursos:380,diamantino:10,cristal:15},bt:340,cap:320}],
+ alf:[{c:{solar:100},bt:25},{c:{solar:180},bt:60,cap:30},{c:{solar:260},bt:90,cap:50},{c:{solar:400,recursos:50},bt:168,cap:70},{c:{solar:450,recursos:150},bt:270,cap:100},{c:{solar:560,recursos:200,cristal:5},bt:340,cap:110},{c:{solar:600,recursos:250,cristal:10},bt:420,cap:125},{c:{solar:780,recursos:300,cristal:12},bt:500,cap:140},{c:{solar:890,recursos:350,cristal:15},bt:580,cap:160}],
  alr:[{c:{solar:200,filar:100},bt:60},{c:{solar:300,filar:150,cristal:2},bt:90,cap:50},{c:{solar:450,filar:280,cristal:4},bt:150,cap:100}],
  cam:[{c:{solar:100},bt:25,slots:4,bonus:0},{c:{solar:300},bt:90,slots:5,bonus:0},{c:{solar:385,recursos:15},bt:230,slots:5,bonus:.25},{c:{solar:450,recursos:55},bt:252,slots:5,bonus:.5},{c:{solar:500,recursos:100},bt:405,slots:6,bonus:.5}],
  min:[{c:{filar:100},bt:90,slots:2,c1:15,c2:10,pr:1},{c:{filar:200,recursos:50},bt:120,slots:2,c1:13,c2:9,pr:2},{c:{filar:240,recursos:100},bt:150,slots:3,c1:12,c2:8,pr:2},{c:{filar:300,recursos:125},bt:204,slots:4,c1:10,c2:7,pr:3},{c:{filar:305,recursos:180},bt:255,slots:5,c1:9,c2:6,pr:3}],
