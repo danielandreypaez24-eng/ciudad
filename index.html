@@ -1677,7 +1677,7 @@ function syncSk(h){h.sk=h.sk||{};h.sk.l=h.sk.l||[];if(window.eqNorm)eqNorm(h);re
 
 
 /* ===== ETAPA 4: invasiones y defensa de la ciudad (aviso previo, muros, héroes, informe, derrota recuperable) ===== */
-const IVC={first:600000,gap:[1200000,1800000],warn:120000,boostMax:3,boostCost:50,boostVal:10,wall:2,wallMax:40,nMax:30,lvMax:40};
+const IVC={first:600000,gap:[1200000,1800000],warn:120000,boostMax:3,boostCost:50,boostVal:10,wall:2,wallMax:9999,nMax:30,lvMax:40};
 const ivOn=()=>!!S&&(dnL()>=5||E()>=2);
 /* Bonus de muro del establecimiento central: nivel 3-4 = +15, nivel 5 = +20 (no se acumulan; se suma sobre los muros construidos) */
 const estWall=()=>{const e=E();return e>=7?30:e>=6?25:e>=5?20:e==4?10:e>=3?15:0};
@@ -1900,7 +1900,7 @@ function cmpH(b){b=b||S.b.find(x=>x.type=='cmp'&&Date.now()>=x.end);if(!b)return
  const rows=hb.map(h=>{const lv=h.lv||0,nx=lv+1,c=nx<=15?CMPC[nx]:null;
   return `<div class="ucard"><div class="uct"><b>${h.n}</b><span class="m">Nivel ${lv}/15 · defensa +${CMPD[lv]}</span></div>`+
   (lv>=15?'<span class="m">Nivel máximo</span>':nx>mx?'<span class="m">Mejora el Campo Heroico para entrenarlo más (máx. nivel '+mx+' ahora)</span>':`<div class="cost">${chipsCost(c)}</div><span class="m">Nivel ${nx}: defensa +${CMPD[nx]} (+${CMPD[nx]-CMPD[lv]})</span><button class="pri" ${can(c)?'':'disabled'} onclick="cmpTr(${h.id})">Entrenar a nivel ${nx}</button>`)+`</div>`}).join('');
- modal(head(b,'Aldeanos entrenados: '+tr+'/'+hb.length+' · Defensa +'+tot)+`<div class="note ok">Cada aldeano nuevo empieza en nivel 0 con 0 puntos de defensa. Los puntos de todos tus aldeanos se suman a la defensa en cada invasión. Con este Campo Heroico puedes entrenar hasta el nivel ${mx}. Si un aldeano se convierte en héroe o se va, se usa primero al de menor nivel. Ojo: cuanta más defensa de aldeanos tengas, más enemigos, de más nivel y más seguidos, traen las invasiones.</div><div class="note">Defensa por nivel: ${CMPD.slice(1).map((d,i)=>(i+1)+':'+d).join(' · ')}</div>${rows||'<div class="note">Aún no tienes aldeanos.</div>'}${upBlock(b)}`)}
+ modal(head(b,'Aldeanos entrenados: '+tr+'/'+hb.length+' · Defensa +'+tot+' · Nivel máx. '+mx)+`<div class="note ok">Cada aldeano nuevo empieza en nivel 0 con 0 puntos de defensa. Los puntos de todos tus aldeanos se suman a la defensa en cada invasión. Con este Campo Heroico puedes entrenar hasta el nivel ${mx}. Subir el nivel del edificio no sube a los aldeanos: cada uno se entrena aquí abajo. Si un aldeano se convierte en héroe o se va, se usa primero al de menor nivel. Ojo: cuanta más defensa de aldeanos tengas, más enemigos, de más nivel y más seguidos, traen las invasiones.</div><div class="note">Defensa por nivel: ${CMPD.slice(1).map((d,i)=>(i+1)+':'+d).join(' · ')}</div>${rows||'<div class="note">Aún no tienes aldeanos.</div>'}${upBlock(b)}`)}
 function cmpTr(id){const b=S.b.find(x=>x.type=='cmp'&&Date.now()>=x.end);if(!b)return;habSync();const h=(S.hab||[]).find(x=>x.id==id);if(!h)return;const nx=(h.lv||0)+1;
  if(nx>15||nx>LV.cmp[L(b)-1].mx)return;const c=CMPC[nx];if(!can(c))return;spend(c);h.lv=nx;save();sparks(innerWidth/2,innerHeight/2,14,'var(--a)');draw();notice('Aldeano entrenado',h.n+' ahora es nivel '+nx+' (defensa +'+CMPD[nx]+').');cmpH(b)}
 /* Gremio: contratos con coste, recompensa y enfriamiento */
