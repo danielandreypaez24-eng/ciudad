@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.6.13   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.6.14   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -15,8 +15,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.6.13">
-<script id="app-version">window.APP_VERSION="6.6.13";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.6.14">
+<script id="app-version">window.APP_VERSION="6.6.14";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -901,7 +901,7 @@ function capParts(c){const n=Date.now();let base=100,st=0,pr=0;S.b.forEach(b=>{i
  if(b.type=='sol'&&c=='solar'&&L(b)>1)pr+=5;if(b.type=='fil'&&c=='filar'&&L(b)>1)pr+=2});return{base,st,pr}}
 function capParts(c){const n=Date.now();let base=100,st=0,pr=0;S.b.forEach(b=>{if(n<b.end&&!b.nl)return;const d=LV[b.type];if(!d||!d[L(b)-1])return;const x=d[L(b)-1].cap||0;
  if(b.type=='als'&&c=='solar')st+=x;if(b.type=='alf'&&c=='filar')st+=x;if(b.type=='sol'&&c=='solar')pr+=x;if(b.type=='fil'&&c=='filar')pr+=x;if(b.type=='alr'&&c=='recursos')st+=x});return{base,st,pr}}
-function cap(c){const p=capParts(c);return p.base+p.st+p.pr}
+function cap(c){if(c=='diamantino')return 1e15; /* el diamantino no tiene límite de almacenamiento */const p=capParts(c);return p.base+p.st+p.pr}
 /* ===== STORE: único lugar que guarda/lee partidas. Hoy usa el navegador; después se cambia por Firebase aquí y nada más ===== */
 window.__uid=null;
 const NSK=k=>{const u=window.__uid;return u?String(k).replace(/^ciudad-(slot|t)-/,'ciudad-u-'+u+'-$1-'):k};
@@ -962,7 +962,7 @@ function fl(t,el,c){const g=el.classList.contains('c');if(g&&$('ov').firstChild)
  d.animate([{opacity:.7,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,-36px)'}],{duration:1100,easing:'ease-out'}).finished.then(()=>d.remove())}
 const fm=n=>{n=Math.floor(n);return n>=10000?(n/1000).toFixed(1).replace('.0','')+'k':n};
 function coins(){for(const k in CN){const el=$('cv-'+k),v=S.coins[k],c=cap(k);
- el.querySelector('b').textContent=fm(v);el.querySelector('em').textContent='/'+fm(c);el.title=k=='diamantino'?'Diamantino: '+Math.floor(v)+' (vale 5 monedas, o 1 piedra/cristal mágico)':CN[k][1]+': '+Math.floor(v)+' de '+c;el.querySelector('i').style.width=100*v/c+'%';
+ el.querySelector('b').textContent=fm(v);el.querySelector('em').textContent=k=='diamantino'?'':'/'+fm(c);el.title=k=='diamantino'?'Diamantino: '+Math.floor(v)+' (vale 5 monedas, o 1 piedra/cristal mágico) · sin límite':CN[k][1]+': '+Math.floor(v)+' de '+c;el.querySelector('i').style.width=(k=='diamantino'?100:100*v/c)+'%';
  if(prev[k]!==undefined&&v>prev[k])el.animate([{background:'color-mix(in srgb,currentColor 28%,transparent)'},{background:'transparent'}],{duration:800});prev[k]=v}if(typeof felUpd=='function')felUpd()}
 
 /* ===== Muros: autotiling visual (solo representación; no toca S.b, costes, colisiones ni reglas) =====
@@ -7424,7 +7424,7 @@ close();d.body.appendChild(m);d.body.appendChild(b)})();</script>
  var C=function(){return window.Cloud||{}};
  var open=false,bk=null,pn=null,tm=null,host=null;
  function st(){try{return S}catch(e){return null}}
- function econ(s){var h='';try{Object.keys(CN).forEach(function(k){var v=(s.coins&&s.coins[k])||0,c=cap(k)||1;h+='<div class="er" style="color:var(--k-'+k+')"><span>'+ic(CN[k][0],20)+'</span><div class="ec"><div class="et"><span style="color:var(--t,#fff)">'+esc(CN[k][1])+'</span><b style="color:var(--t,#fff)">'+fm(v)+' / '+fm(c)+'</b></div><div class="eb"><i style="width:'+Math.min(100,100*v/c)+'%"></i></div></div></div>'})}catch(e){}return h}
+ function econ(s){var h='';try{Object.keys(CN).forEach(function(k){var v=(s.coins&&s.coins[k])||0,c=cap(k)||1;h+='<div class="er" style="color:var(--k-'+k+')"><span>'+ic(CN[k][0],20)+'</span><div class="ec"><div class="et"><span style="color:var(--t,#fff)">'+esc(CN[k][1])+'</span><b style="color:var(--t,#fff)">'+(k=='diamantino'?fm(v):fm(v)+' / '+fm(c))+'</b></div><div class="eb"><i style="width:'+(k=='diamantino'?100:Math.min(100,100*v/c))+'%"></i></div></div></div>'})}catch(e){}return h}
  function paint(){if(!pn||d.hidden)return;var _ev='',s=st(),c=C(),n=c.name,m=c.me,col=(m&&m.color)||b.style.background||'#3a5a8a',a=(s&&s.arena)||{p:0,w:0,l:0},g=(a.w||0)+(a.l||0),wr=g?Math.round(100*a.w/g):0,rk='';
   try{var L=RK.LV[RK.levelOf(a)];rk='<span class="rk" style="color:'+esc(L.c||'#c9b8ff')+'">'+esc(L.name)+'</span>'}catch(e){}
   var fr='';try{fr=c.nFriends?c.nFriends():0}catch(e){}
