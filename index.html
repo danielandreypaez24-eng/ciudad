@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.6.15   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.7.1   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -15,8 +15,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.6.15">
-<script id="app-version">window.APP_VERSION="6.6.15";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.7.1">
+<script id="app-version">window.APP_VERSION="6.7.1";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1143,8 +1143,8 @@ function tut(){
  else if(S.step>=10){bar=false}
  else{const t=T[S.step]||T[9];k=t[0];x=t[1];if(t[2])f=[t[2],t[3]]}
  $('bar').classList.toggle('hide',!bar);$('game').classList.toggle('nb',!bar);
- {const nv=$('nav');if(!nv._i){nv._i=1;nv.innerHTML=`<button id="n1" onclick="heroes()" aria-label="Héroes" title="Héroes">${ics('her')}</button><button id="n3" onclick="shop()" aria-label="Tienda" title="Tienda">${ics('tie')}</button><button id="n2" onclick="aventuras()" aria-label="Aventuras" title="Aventuras">${ics('tnd')}</button><button id="n4" onclick="bib()" aria-label="Biblioteca" title="Biblioteca">${ics('bib')}</button>`}
-  $('n1').classList.toggle('hide',!S.hu&&!ADM);$('n2').classList.toggle('hide',E()<2&&!ADM);$('n3').classList.toggle('hide',S.step<3);$('n4').classList.toggle('hide',!ADM&&!S.b.some(y=>y.type=='bib'&&Date.now()>=y.end));nv.classList.toggle('hide',!(S.hu||E()>=2||S.step>=3||ADM))}
+ {const nv=$('nav');if(!nv._i){nv._i=1;nv.innerHTML=`<button id="n1" onclick="heroes()" aria-label="Héroes" title="Héroes">${ics('her')}</button><button id="n3" onclick="shop()" aria-label="Tienda" title="Tienda">${ics('tie')}</button><button id="n2" onclick="aventuras()" aria-label="Aventuras" title="Aventuras">${ics('tnd')}</button><button id="n4" onclick="inventario()" aria-label="Inventario" title="Inventario">${ics('bib')}</button>`}
+  $('n1').classList.toggle('hide',!S.hu&&!ADM);$('n2').classList.toggle('hide',E()<2&&!ADM);$('n3').classList.toggle('hide',S.step<3);$('n4').classList.toggle('hide',false);nv.classList.toggle('hide',!(S.hu||E()>=2||S.step>=3||ADM))}
  {const h=bar?`<span class="k">${k}</span><br>${x}`:'';if($('tt')._h!==h){$('tt')._h=h;$('tt').innerHTML=h}}
  const a=$('ta');if(f){if(a.textContent!==f[0])a.textContent=f[0];a.classList.remove('hide');a.onclick=f[1]}else a.classList.add('hide')}
 function sheetClose(){SCR=null;const o=$('ov'),el=o.firstElementChild;o._h=null;
@@ -3230,8 +3230,8 @@ function supPaint(){document.querySelectorAll('.sup-ok,.sup-sel,[data-prev]').fo
  if(!SU.item)return;const s=SUP[SU.item];units().forEach((u,i)=>{const e=elOf(i);if(!e)return;if(!why(u))e.classList.add('sup-ok');if(i===SU.tg){e.classList.add('sup-sel');e.dataset.prev='+'+amt(u,s)}})}
 function supBar(){let b=$('supbar');if(!SU.item){if(b)b.remove();return}
  const s=SUP[SU.item],u=SU.tg!=null?units()[SU.tg]:null;if(!b){b=document.createElement('div');b.id='supbar';document.body.appendChild(b)}
- b.innerHTML=u?`<span class="ib">${ic(s.ic,22)}</span><span><b>${s.n}</b> → ${u.n}: <b style="color:#4cdf7a">+${amt(u,s)} HP</b> <span class="m">(${u.hp} → ${u.hp+amt(u,s)} de ${u.mhp})</span></span><button class="pri" ${SU.busy?'disabled':''} onclick="supConfirm()">Confirmar</button><button ${SU.busy?'disabled':''} onclick="supCancel()">Cancelar</button>`
-  :`<span class="ib">${ic(s.ic,22)}</span><span><b>${s.n}</b>: elige un héroe resaltado en verde</span><button onclick="supCancel()">Cancelar</button>`}
+ b.innerHTML=u?`<span class="ib">${ic(s.ic,22)}</span><span><b>${s.n}</b> → ${u.n}: <b style="color:#4cdf7a">+${amt(u,s)} HP</b> <span class="m">(${u.hp} → ${u.hp+amt(u,s)} de ${u.mhp}) · toca otra vez al héroe para usar</span></span><button class="pri" ${SU.busy?'disabled':''} onclick="supConfirm()">Confirmar</button><button ${SU.busy?'disabled':''} onclick="supCancel()">Cancelar</button>`
+  :`<span class="ib">${ic(s.ic,22)}</span><span><b>${s.n}</b>: elige un héroe resaltado en verde · toca dos veces para usar</span><button onclick="supCancel()">Cancelar</button>`}
 const VMAX=5;
 const vsOf=()=>{const o=inSq()?SQ:B;return o?(o.vs|0):0};
 try{const _sa=sqAct;sqAct=function(a){try{if(typeof SQ!='undefined'&&SQ&&!SQ.busy&&!SQ.over&&(a=='atk'||a=='gp'))SQ.vs=0}catch(e){}return _sa.apply(this,arguments)}}catch(e){}
@@ -3267,7 +3267,7 @@ window.supPick=id=>{const s=SUP[id];if(!s||SU.busy||!canAct())return;const sp=tu
  if(sp[id]>=s.per){supToast('Límite de '+s.per+' por turno alcanzado.');return}
  if(!units().some(u=>!why(u))){supToast('Ningún héroe necesita curación.');return}
  supClose();SU.item=id;SU.tg=null;supPaint();supBar()};
-function supTarget(i){const s=SUP[SU.item],u=units()[i],w=why(u);if(!s)return;if(w){supToast(w);return}SU.tg=i;supPaint();supBar()}
+function supTarget(i){const s=SUP[SU.item],u=units()[i],w=why(u);if(!s)return;if(w){supToast(w);return}if(SU.tg===i){supConfirm();return}SU.tg=i;supPaint();supBar()}
 function supFx(e,n,s){if(!e)return;hpFx(e);try{fl('+'+n+' HP',e,'#4cdf7a')}catch(x){}if(RM)return;
  e.animate([{boxShadow:'0 0 0 0 rgba(76,223,122,0)',filter:'none'},{boxShadow:'0 0 26px 8px rgba(76,223,122,.85)',filter:'brightness(1.35) saturate(1.3)',offset:.35},{boxShadow:'0 0 0 0 rgba(76,223,122,0)',filter:'none'}],{duration:800,easing:'ease-out'});
  const r=e.getBoundingClientRect();for(let i=0;i<(s.id=='botiquin'?12:s.id=='grande'?18:7);i++){const d=document.createElement('i');d.textContent='+';d.className='supx';
@@ -4997,7 +4997,7 @@ function upd(){if(!R||!$$('pvM'))return;const st=R.st,mine=st.turn==R.me&&!st.wi
  $$('pvLog').innerHTML=st.log.slice(-30).reverse().map(l=>`<div class="m">${esc(l)}</div>`).join('');
  if(st.win){$$('pvA').innerHTML=R.res||'<div class="qtn">Calculando resultado…</div>';return}
  const off=!mine||R.busy||!au||au.hp<=0||!!R.sup,lim=LIM[au&&au.cls]||[3,2],tg=E[R.t],al=U[R.a],ak=R.arm&&SKL[R.arm],tot=au?au.atk+(ak&&['dmg','mag','slow','psn'].includes(ak.k)?(mine?effSk(R.arm,au).v:ak.v):0):0;
- const txt=R.alq?`Alquimia: elige ${(R.alq=='qb'||R.alq=='qz')?'un <b>enemigo</b>':'un <b>héroe aliado</b>'} para usar <b>${AQN[R.alq]}</b>`:R.sup?`Elige a quién curar con <b>${R.sup=='sb'?'Botiquín':'Vendaje'}</b> · toca un héroe herido`:R.cd?'El duelo está por comenzar…':mine?`Turno de <b>${esc(au.n)}</b>${tg&&tg.hp>0?' · Objetivo: <b>'+esc(tg.n)+'</b>':''}${healer&&al&&al.hp>0?' · Aliado: <b>'+esc(al.n)+'</b>':''}`:`Esperando la jugada de <b>${esc(R.rn)}</b>…`;
+ const txt=R.alq?`Alquimia: elige ${(R.alq=='qb'||R.alq=='qz')?'un <b>enemigo</b>':'un <b>héroe aliado</b>'} para usar <b>${AQN[R.alq]}</b>${(R.alq=='qb'||R.alq=='qz')?'':' · toca dos veces para usar'}`:R.sup?`Elige a quién curar con <b>${R.sup=='sb'?'Botiquín':'Vendaje'}</b> · toca dos veces al héroe herido para usarlo`:R.cd?'El duelo está por comenzar…':mine?`Turno de <b>${esc(au.n)}</b>${tg&&tg.hp>0?' · Objetivo: <b>'+esc(tg.n)+'</b>':''}${healer&&al&&al.hp>0?' · Aliado: <b>'+esc(al.n)+'</b>':''}`:`Esperando la jugada de <b>${esc(R.rn)}</b>…`;
  const ab=(au?au.sk:[]).map(id=>{const k=SKL[id],c=cst(id,mine?au:null),cd=au.cd[id]|0,dis=off||cd>0||(au[c.r]|0)<c.v||(k.k=='phx'&&(au.px||au.pu)),ct=c.v+' '+(c.r=='st'?'res.':'maná'),why=dis?(cd>0?'Recarga: '+cd+' ronda(s)':off?'Espera tu turno':'Falta de '+(c.r=='st'?'resistencia':'maná')):'';
    return `<button class="qab${R.arm==id?' qon':''}" aria-pressed="${R.arm==id}" ${dis?'disabled':''} data-sk="${id}" data-who="d" data-rk="${(()=>{try{const h=S.heroes.find(x=>x.n==au.n);return h?skRank(h,id):1}catch(e){return 1}})()}" data-why="${esc(why)}" aria-label="${esc(k.n)}" onclick="PVB.arm('${id}')"><b>${esc(narrow.matches?k.n:k.n.slice(0,2))}</b><small>${cd>0?'R'+cd:esc(ct)}</small></button>`}).join('')+Array.from({length:Math.max(0,lim[0]-(au?au.sk.length:0))},()=>'<div class="qpv" title="Espacio de habilidad activa libre">+</div>').join('');
  const pv=Array.from({length:lim[1]},()=>'<div class="qpv" title="Espacio de habilidad pasiva libre"></div>').join('');
@@ -5122,9 +5122,10 @@ function aqTick(ns,side,ln,ev){const p=ns.prep&&ns.prep[side];if(!p)return;p.lef
  const d=window.alqDmgOf(p.pct,u);lose(u,d,ln);ev.px={s:side,i:L.indexOf(u),d};ln.push(`¡La mezcla inestable explota sobre ${u.n}! -${d} HP.`);
  if(!alive(L).length)ns.win=side=='a'?'b':'a'}
 function aqBtn(off){if(!R)return '';const q=aqQ(),n=q.vida+q.bomb+q.mana,pp=R.st.prep&&R.st.prep[R.me],pl=pp?Math.min(pp.left,window.ALQ_CFG.mixTurns):0;if(R.alq)return '<button id="pvab" onclick="PVB.aqNo()">Cancelar selección</button>';if(n<1&&!pp)return '';return `<button id="pvab" ${off?'disabled':''} onclick="PVB.alq()"><span class="alqi">${aqIc('vida')}</span> ALQUIMIA (${q.vida} · ${q.bomb} · ${q.mana})${pp?' ⚗'+pl:''}</button>${pp?`<span class="alqpv"><span class="alqi">${aqIc('zap')}</span> Mezcla inestable: ${pl==1?'último turno':'quedan '+pl+' turnos'}</span>`:''}`}
+const dbl=(i,key)=>{if(R.tp&&R.tp.i===i&&R.tp.k===key){R.tp=null;return true}R.tp={i,k:key};document.querySelectorAll('#pvH .sup-sel').forEach(e=>e.classList.remove('sup-sel'));const e=$$('pvh'+i);if(e)e.classList.add('sup-sel');return false};
 window.PVB={
  tgt:i=>{if(R&&(R.alq=='qb'||R.alq=='qz')&&R.st.u[R.o][i].hp>0&&R.st.turn==R.me&&!R.busy){const k=R.alq;R.t=i;R.alq=null;act(k);return}if(R&&R.st.u[R.o][i].hp>0){R.t=i;upd()}},
- ally:i=>{if(!R)return;const u=R.st.u[R.me][i];if(R.alq&&R.alq!='qb'&&R.alq!='qz'){const k=R.alq;if(!u||u.hp<=0||(k=='qv'?u.hp>=u.mhp:u.mp>=u.mmp)){notice('Sin efecto',!u||u.hp<=0?'Ese héroe está caído.':k=='qv'?u.n+' ya tiene la vida completa.':u.n+' ya tiene el maná completo.');return}R.alq=null;R.a=i;act(k);return}if(R.sup){if(!u||u.hp<=0||u.hp>=u.mhp){notice('Sin efecto',u&&u.hp>=u.mhp?u.n+' ya tiene la vida completa.':'Ese héroe no puede recibir curación.');return}const a=R.sup;R.sup=null;R.a=i;act(a);return}if(u&&u.hp>0){R.a=i;upd()}},
+ ally:i=>{if(!R)return;const u=R.st.u[R.me][i];if(R.alq&&R.alq!='qb'&&R.alq!='qz'){const k=R.alq;if(!u||u.hp<=0||(k=='qv'?u.hp>=u.mhp:u.mp>=u.mmp)){notice('Sin efecto',!u||u.hp<=0?'Ese héroe está caído.':k=='qv'?u.n+' ya tiene la vida completa.':u.n+' ya tiene el maná completo.');return}if(!dbl(i,k))return;R.alq=null;R.a=i;act(k);return}if(R.sup){if(!u||u.hp<=0||u.hp>=u.mhp){notice('Sin efecto',u&&u.hp>=u.mhp?u.n+' ya tiene la vida completa.':'Ese héroe no puede recibir curación.');return}const a=R.sup;if(!dbl(i,a))return;R.sup=null;R.a=i;act(a);return}if(u&&u.hp>0){R.a=i;upd()}},
  act,
 alq:()=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me||R.sup)return;const old=$$('pvaw');if(old){old.remove();return}
   const q=aqQ(),it=[['qv','vida',q.vida],['qb','bomb',q.bomb],['qm','mana',q.mana]],w=document.createElement('div');w.id='pvaw';w.className='suppop alqw';
@@ -5146,8 +5147,8 @@ alq:()=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me||R.sup)return;const old=
   const U=R.st.u[R.me],E=R.st.u[R.o];if((a=='qb'||a=='qz')&&!alive(E).length)return;
   if(a=='qv'&&!U.some(u=>u.hp>0&&u.hp<u.mhp)){notice('Sin efecto','Ningún héroe necesita curación.');return}
   if(a=='qm'&&!U.some(u=>u.hp>0&&u.mp<u.mmp)){notice('Sin efecto','Ningún héroe necesita maná.');return}
-  R.sup=null;R.alq=a;upd()},
- aqNo:()=>{if(R){R.alq=null;upd()}},
+  R.sup=null;R.alq=a;R.tp=null;upd()},
+ aqNo:()=>{if(R){R.alq=null;R.tp=null;upd()}},
  arm:id=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me)return;R.arm=R.arm==id?null:id;R.armSeq=R.st.seq;upd()},
  go:async w=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me)return;const id=R.arm;R.arm=null;
   if(id){await act(id,true);if(!R||R.st.win||R.st.turn!=R.me)return;const u=R.st.u[R.me][R.st.ai];if(!u||u.hp<=0)return;await tick(700)}
@@ -5158,8 +5159,8 @@ alq:()=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me||R.sup)return;const old=
   const info=(id,k,n,off,extra)=>{const s0=typeof SUP!=='undefined'&&SUP[id]?SUP[id]:{n:id=='botiquin'?'Botiquín':'Vendaje',ic:id=='botiquin'?'btq':'vnd',heal:HEAL[k]};return{id:'s'+k,ic:s0.ic,count:n,off,tip:s0.n+' (+'+s0.heal+' HP) · disponibles: '+n+extra}};
   const items=[info('vendaje','v',sp.v|0,(sp.v|0)<1||vs>=5,' · seguidos: '+vs+'/5'+(vs>=5?' · ataca antes de seguir':'')),info('botiquin','b',sp.b|0,(sp.b|0)<1||bt>=2,' · usos este turno: '+bt+'/2')];
   if(window.supPop)window.supPop($$('pvsb'),items,id=>PVB.useSup(id),'pvsw')},
- useSup:a=>{const w=$$('pvsw');if(w)w.remove();if(!R)return;R.sup=a;upd()},
- supNo:()=>{if(R){R.sup=null;upd()}},
+ useSup:a=>{const w=$$('pvsw');if(w)w.remove();if(!R)return;R.sup=a;R.tp=null;upd()},
+ supNo:()=>{if(R){R.sup=null;R.tp=null;upd()}},
  close,
  quit:async()=>{if(!R||R.st.win)return;if(!confirm('¿Rendirte? Contará como derrota.'))return;const ns=clone(R.st);ns.win=R.o;ns.seq++;ns.log.push(`${C().name||'Un jugador'} se rinde.`);ns.ev=null;R.st=ns;try{await C().battleSet(R.id,{bs:clone(ns),estado:'fin',t:Date.now()})}catch(e){}upd();finish()},
  claim:async()=>{if(!R||R.st.win)return;const ns=clone(R.st);ns.win=R.me;ns.seq++;ns.log.push(`${R.rn} no responde: victoria por abandono.`);ns.ev=null;R.st=ns;try{await C().battleSet(R.id,{bs:clone(ns),estado:'fin',t:Date.now()})}catch(e){}upd();finish()}
@@ -7840,7 +7841,7 @@ function bar(){let b=g('alqbar');if(!AQ.item){if(b)b.remove();return}
  b.style.setProperty('--ac',COL[k]);
  const eff=u?(isFoe(k)?`<b style="color:${COL[k]}">-${amount(k,u)} HP</b> <span class="m">(${Math.max(0,u.hp)} → ${Math.max(0,u.hp-amount(k,u))} de ${u.mhp})</span>`:k=='vida'?`<b style="color:${COL[k]}">+${amount(k,u)} HP</b> <span class="m">(${u.hp} → ${u.hp+amount(k,u)} de ${u.mhp})</span>`:`<b style="color:${COL[k]}">+${amount(k,u)} maná</b> <span class="m">(${u.mp} → ${u.mp+amount(k,u)} de ${u.mmp})</span>`):'';
  b.innerHTML=u?`<span class="ib">${icon(k)}</span><span><b>${NAME[k]}</b> → ${u.n}: ${eff}</span><button class="pri" ${AQ.busy?'disabled':''} onclick="alqConfirm()">Confirmar</button><button ${AQ.busy?'disabled':''} onclick="alqCancel()">Cancelar</button>`
-  :`<span class="ib">${icon(k)}</span><span><b>${NAME[k]}</b>: ${isFoe(k)?'elige un enemigo resaltado':'elige un héroe resaltado'}</span><button onclick="alqCancel()">Cancelar</button>`}
+  :`<span class="ib">${icon(k)}</span><span><b>${NAME[k]}</b>: ${isFoe(k)?'elige un enemigo resaltado':'elige un héroe resaltado · toca dos veces para usar'}</span><button onclick="alqCancel()">Cancelar</button>`}
 window.alqCancel=()=>{if(AQ.busy)return;AQ.item=null;AQ.tg=null;const w=g('alqw');if(w)w.remove();paint();bar()};
 function pick(k){if(AQ.busy||!canAct())return;
  if(k!='zap'&&alqBlock())return;
@@ -8018,7 +8019,7 @@ document.addEventListener('click',e=>{if(!AQ.item)return;if(e.target.closest('#a
  if(e.target.closest('#alqb')){e.stopPropagation();e.preventDefault();alqCancel();return}
  const bomb=isFoe(AQ.item),sq=inSq(),re=bomb?(sq?/^sqm\d+$/:/^m\d+$/):(sq?/^sqh\d+$/:/^hc$/),c=idIn(e.target,re);
  if(c){e.stopPropagation();e.preventDefault();if(AQ.busy)return;const i=bomb?+c.id.replace(/\D/g,''):(sq?+c.id.replace(/\D/g,''):0),u=tgList()[i],w=why(AQ.item,u);
-  if(w){toast(w);return}AQ.tg=i;paint();bar();return}
+  if(w){toast(w);return}if(AQ.tg===i&&AQ.tp===i&&!AQ.busy){alqConfirm();return}AQ.tg=i;AQ.tp=i;paint();bar();return}
  if(e.target.closest('#sqa,#sqM,#sqH,#mrow,#b1,#b2,#b3,.skb,#supb,#bf')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(AQ.item||g('alqw')))alqCancel()});
 setInterval(()=>{if((AQ.item||g('alqw'))&&!AQ.busy&&!canAct())alqCancel();if(AQ.item&&!AQ.busy&&!inSq()&&!inCl())alqCancel()},400);
@@ -8453,6 +8454,53 @@ setInterval(function(){try{
   b.onclick=function(){if(!S||S.gift200)return;S.gift200=1;S.coins.diamantino=(S.coins.diamantino||0)+200;try{save();if(typeof coins=='function')coins()}catch(e){}
    try{notice('Regalo reclamado','Recibiste 200 diamantinos.')}catch(e){}b.remove()};document.body.appendChild(b)}
 }catch(e){}},900);
+})();
+</script>
+<style id="patch-inv-css">
+#invg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#invg .islot{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;margin:0;width:auto;border-radius:12px;border:1px solid var(--l);background:color-mix(in srgb,var(--t) 3%,transparent);color:var(--m);cursor:pointer}
+#invg .islot.fx{border-color:color-mix(in srgb,currentColor 55%,var(--l))}
+#invg .islot.em{border-style:dashed;opacity:.65;cursor:default}
+#invg .islot.on{box-shadow:0 0 0 2px var(--a)}
+#invg .islot b{position:absolute;right:5px;bottom:3px;font-size:12px;line-height:1;color:var(--t)}
+#invg .islot i{position:absolute;left:5px;top:4px;font-style:normal;font-size:8px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+#invd{min-height:46px;margin:10px 0 0}
+#pvH .sup-sel{outline:3px solid #4cdf7a!important;box-shadow:0 0 16px rgba(76,223,122,.8)!important}
+</style>
+<script id="patch-inv-js">
+/* ===== INVENTARIO GENERAL (5.º botón del menú): 10 espacios. Los 5 primeros son fijos (objetos mágicos) y los otros 5 quedan libres para drops y crafteos.
+   API para el futuro: INV_ITEMS[id]={n,d,ic,c} registra un objeto nuevo; BAG.add(id,cant) / BAG.take(id,cant) / BAG.count(id) usan los espacios libres (se guardan en la partida: S.bag). */
+(function(){
+'use strict';
+const FIXED=[
+ {k:'piedra',n:'Piedra mágica',ic:'pie',c:'var(--m)',d:'Se usa en mejoras y compras. Se consigue en aventuras y minas.'},
+ {k:'cristal',n:'Cristal mágico',ic:'cri',c:'var(--b)',d:'Material mágico para mejorar edificios, héroes y habilidades.'},
+ {k:'polvo',n:'Polvo arcano',ic:'pol',c:'var(--a)',d:'Se usa para investigar y aprender habilidades.'},
+ {k:'nucleo',n:'Núcleo de jefe',ic:'nuc',c:'var(--r)',d:'Lo sueltan los jefes. Material raro para crafteos avanzados.'},
+ {k:'esencia',n:'Esencia monstruosa',ic:'ese',c:'#5fcf7a',d:'La sueltan los monstruos desde la zona 4. Sirve para reparar edificios de nivel alto y para crafteos.'}];
+const FREE=5,STACK=99;
+window.INV_ITEMS=window.INV_ITEMS||{};
+const bag=()=>{if(!S.bag||!Array.isArray(S.bag))S.bag=[];return S.bag};
+window.BAG={
+ count:id=>bag().filter(x=>x.id==id).reduce((a,x)=>a+x.n,0),
+ add:(id,q)=>{q=q|0||1;const b=bag();for(const x of b){if(x.id==id&&x.n<STACK&&q>0){const t=Math.min(q,STACK-x.n);x.n+=t;q-=t}}
+  while(q>0&&b.length<FREE){const t=Math.min(q,STACK);b.push({id,n:t});q-=t}
+  try{save()}catch(e){}return q /* lo que no cupo */},
+ take:(id,q)=>{q=q|0||1;if(window.BAG.count(id)<q)return false;const b=bag();for(let i=b.length-1;i>=0&&q>0;i--){if(b[i].id==id){const t=Math.min(q,b[i].n);b[i].n-=t;q-=t;if(b[i].n<=0)b.splice(i,1)}}try{save()}catch(e){}return true}};
+let sel=null;
+function slots(){const out=[];
+ FIXED.forEach(f=>out.push({fx:1,k:f.k,n:f.n,ic:f.ic,c:f.c,d:f.d,q:(S.inv&&S.inv[f.k])||0}));
+ const b=bag();
+ for(let i=0;i<FREE;i++){const x=b[i];if(x){const it=window.INV_ITEMS[x.id]||{};out.push({k:'b'+i,n:it.n||x.id,ic:it.ic||'cri',c:it.c||'var(--t)',d:it.d||'',q:x.n})}else out.push({k:'e'+i,em:1})}
+ return out}
+function paint(){const sl=slots(),g=document.getElementById('invg'),d=document.getElementById('invd');if(!g||!d)return;
+ g.innerHTML=sl.map(x=>x.em?`<button class="islot em" disabled aria-label="Espacio libre"></button>`:`<button class="islot${x.fx?' fx':''}${sel==x.k?' on':''}" style="color:${x.c}" onclick="invSel('${x.k}')" aria-label="${x.n}: ${x.q}" title="${x.n}">${x.fx?'<i>fijo</i>':''}${ic(x.ic,30)}<b>${x.q}</b></button>`).join('');
+ const s0=sl.find(x=>x.k==sel);
+ d.innerHTML=s0?`<b>${s0.n}</b> · ${s0.q}<br><span class="m">${s0.d||''}</span>`:'<span class="m">Toca un objeto para ver qué es. Los espacios con línea punteada están libres para los objetos que sueltan los monstruos y para tus crafteos.</span>'}
+window.invSel=k=>{sel=sel==k?null:k;paint()};
+window.inventario=function(){if(typeof S==='undefined'||!S)return;sel=null;
+ document.getElementById('ov').innerHTML=`<div class="sheet" onclick="if(event.target==this)sheetClose()"><div class="panel pm" style="margin:auto;max-height:90%"><div class="uh"><div class="ib big">${typeof ics=='function'?ics('bib'):''}</div><div class="uhi"><h2>Inventario</h2><span class="m">10 espacios · ${FIXED.length} fijos · ${FREE} libres</span></div></div><div class="pmb"><div id="invg"></div><div id="invd"></div></div><div class="pmf"><button onclick="sheetClose()">Cerrar</button></div></div></div>`;
+ paint()};
 })();
 </script>
 </body></html>
