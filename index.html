@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.6.12   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.6.13   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -15,8 +15,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.6.12">
-<script id="app-version">window.APP_VERSION="6.6.12";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.6.13">
+<script id="app-version">window.APP_VERSION="6.6.13";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -2366,7 +2366,7 @@ const ZSZ=[5,5,5,5,10,10,10,10,10,10,10,10,10,15,15];
 const ZN=[['Claro del bosque','#7fcf86'],['Cueva baja','#b09a86'],['Camino oscuro','#9a86d4'],['Pantano antiguo','#7fb8a0'],['Fortaleza de hierro','#aab4c4'],['Desierto cristalino','#e8c86a'],['Ciénaga profunda','#6fa890'],['Ciudadela mecánica','#9fb0c8'],['Bosque carmesí','#d46a7a'],['Desierto prismático','#f0c060'],['Abismo de ceniza','#ee7a50'],['Vacío eterno','#b8a0f2'],['Tundra fracturada','#a8d8f0'],['Mar de grietas','#5aa0d8'],['Trono del fin','#e06ad0']];
 {let a=1;ZONES.length=0;ZN.forEach((z,i)=>{const b=a+ZSZ[i]-1,n=Math.max(1,Math.ceil(ZSZ[i]/5));
  ZONES.push({n:z[0],d:`Zona ${i+1}: ${n} ${n==1?'capítulo':'capítulos'}, niveles ${a}–${b}.`,a,b,c:z[1],ch:n});a=b+1})}
-const YLK={cfg:{hp:1000,atk:5,ph2atk:1.8,lv:60,regenCd:120000,regenPct:0,sumCd:180000,sumMin:3,sumMax:5,maxFoes:6,pwStep:.2,pwMax:.5,ph2:.5}};
+const YLK={cfg:{hp:800,atk:5,ph2atk:1.8,lv:60,regenCd:120000,regenPct:0,sumCd:180000,sumMin:3,sumMax:5,maxFoes:6,pwStep:.2,pwMax:.5,ph2:.5}};
 const YSK={ylk:1,d:'Yloka: invoca y acumula poder (máx +50%)'};
 const rng=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 const XK=Object.keys(XM);
@@ -2379,7 +2379,7 @@ for(let id=61;id<=140;id++){const r=rng(id*7919),z=ZONES.findIndex(z=>id>=z.a&&i
  const idx=[];wv.forEach(w=>w.forEach(t=>{MN.push([t[0],t[1],t[2],t[4]]);idx.push(MN.length-1)}));LVS.push({id,b:boss,m:idx,waves:wv})}
 /* Yloka: nivel 20 */
 MN[19]=['Caballero maldito',3,25];delete LVS[19].waves;LVS[19].m=[18,19];LVS[19].b=true;window.YLV=YLK.cfg.lv;{const L=LVS[YLK.cfg.lv-1],T=['Yloka',YLK.cfg.atk,YLK.cfg.hp,YLK.cfg.lv,YSK];if(L.waves)L.waves[L.waves.length-1]=[T];else L.waves=[[T]];MN[L.m[L.m.length-1]]=['Yloka',YLK.cfg.atk,YLK.cfg.hp,YSK]}
-MCAT.Yloka='melee';XD.ylk=['Has llegado a un punto decisivo. Antes del final te esperan muchos desafíos.','Las grietas… se abren de nuevo…'];XM.yl=['Yloka',5,1000,YSK];XD.yl=XD.ylk;
+MCAT.Yloka='melee';XD.ylk=['Has llegado a un punto decisivo. Antes del final te esperan muchos desafíos.','Las grietas… se abren de nuevo…'];XM.yl=['Yloka',5,800,YSK];XD.yl=XD.ylk;
 function yEl(){return document.querySelector('.fx9-ylk')}
 function yFx(t,c){const e=$('sqm'+(SQ.m.length?SQ.m.findIndex(m=>m.n=='Yloka'):0));if(e)fl(t,e,c||'#b070f0');if(e&&!RM)e.style.boxShadow='0 0 24px #9b4dff,0 0 8px #d9b0ff inset'}
 const YLR={jin:{first:4,every:6},sum:{first:5,every:8},reg:{first:6,every:8},rul:{first:8,every:10}}; /* poderes de Yloka por rondas desde que aparece */
