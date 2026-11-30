@@ -6762,12 +6762,12 @@ window.__DEM=DEM;
    · Tras perder una invasión demoníaca se destruyen edificios según lo que faltó de defensa (S.ivrep.sev, 0 a 1):
      faltó casi todo → la mayoría; faltó poco → uno o ninguno. El establecimiento central y las decoraciones/caminos no se destruyen.
    · Un edificio destruido se ve gris, agrietado y con humo, deja de funcionar (se trata como «no construido») y libera a sus trabajadores.
-   · Repararlo cuesta cristales mágicos + diamantino, más caro cuanto más alto es su nivel (muros: la mitad). */
+   · Repararlo cuesta solo diamantino (ya no cristales mágicos), más caro cuanto más alto es su nivel (muros: la mitad). */
 (function(){
 'use strict';
 const FAR=8640000000000000; /* fecha máxima: «aún no construido» y válida en JSON */
 const RP={cr:2,dia:2,wall:1};
-const repCost=b=>{const l=L(b);return b.type=='mur'?{cristal:RP.wall*l,diamantino:RP.wall*l}:{cristal:RP.cr*l,diamantino:RP.dia*l+1}};
+const repCost=b=>{const l=L(b);return b.type=='mur'?{cristal:0,diamantino:RP.wall*l}:{cristal:0,diamantino:RP.dia*l+1}};
 const canPay=c=>(S.inv.cristal||0)>=c.cristal&&(S.coins.diamantino||0)>=c.diamantino;
 const dead=()=>S.b.filter(b=>b.dead);
 window.wreckList=dead;
@@ -6806,7 +6806,7 @@ function repairOne(id,quiet){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return
  save();draw();
  try{const el=G[b.y*GW+b.x];const r=el.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,14,'var(--a)');fl('Reparado',el,'var(--a)')}catch(e){}
  return true}
-const rows=b=>{const c=repCost(b);return reqRow('Cristales mágicos',(S.inv.cristal||0)>=c.cristal,(S.inv.cristal||0)+'/'+c.cristal)+reqRow('Diamantino',(S.coins.diamantino||0)>=c.diamantino,Math.floor(S.coins.diamantino||0)+'/'+c.diamantino)};
+const rows=b=>{const c=repCost(b);return reqRow('Diamantino',(S.coins.diamantino||0)>=c.diamantino,Math.floor(S.coins.diamantino||0)+'/'+c.diamantino)};
 function repairUI(id){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return;const c=repCost(b),ok=canPay(c);
  modal(`<div class="uh"><div class="ib big">${ic(b.type,30)}</div><div class="uhi"><h2>${NM[b.type]}</h2><span class="m" style="color:var(--r)">Destruido · nivel ${L(b)}</span></div></div><!--E-->
  <div class="note warn">Este edificio quedó en ruinas y no funciona hasta que lo repares.</div>
@@ -6815,9 +6815,9 @@ function repairUI(id){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return;const 
 function repairList(){const ds=dead();if(!ds.length){sheetClose();return}
  const tot=ds.reduce((a,b)=>{const c=repCost(b);a.cristal+=c.cristal;a.diamantino+=c.diamantino;return a},{cristal:0,diamantino:0}),ok=canPay(tot);
  modal(`<div class="uh"><div class="ib big">${ic('mur',30)}</div><div class="uhi"><h2>Edificios destruidos</h2><span class="m">${ds.length} en ruinas</span></div></div><!--E-->
- <div>${ds.map(b=>{const c=repCost(b);return `<div class="rpl"><span class="ib">${ic(b.type,24)}</span><span class="rt"><b>${NM[b.type]} · nivel ${L(b)}</b><small>${c.cristal} cristales mágicos · ${c.diamantino} diamantino</small></span><button ${canPay(c)?'':'disabled'} onclick="wreckRepair(${b.id},1)">Reparar</button></div>`}).join('')}</div>
- <p class="m hint">Tienes ${S.inv.cristal||0} cristales mágicos y ${Math.floor(S.coins.diamantino||0)} diamantino.</p>
- <div class="pmf two"><button class="pri" ${ok?'':'disabled'} onclick="wreckAll()">Reparar todo (${tot.cristal} + ${tot.diamantino})</button><button onclick="sheetClose()">Cerrar</button></div>`)}
+ <div>${ds.map(b=>{const c=repCost(b);return `<div class="rpl"><span class="ib">${ic(b.type,24)}</span><span class="rt"><b>${NM[b.type]} · nivel ${L(b)}</b><small>${c.diamantino} diamantino</small></span><button ${canPay(c)?'':'disabled'} onclick="wreckRepair(${b.id},1)">Reparar</button></div>`}).join('')}</div>
+ <p class="m hint">Tienes ${Math.floor(S.coins.diamantino||0)} diamantino.</p>
+ <div class="pmf two"><button class="pri" ${ok?'':'disabled'} onclick="wreckAll()">Reparar todo (${tot.diamantino} diamantino)</button><button onclick="sheetClose()">Cerrar</button></div>`)}
 window.wreckRepair=(id,list)=>{if(repairOne(id)){if(list)repairList();else sheetClose()}else{if(list)repairList();else repairUI(id)}};
 window.wreckAll=()=>{dead().slice().forEach(b=>repairOne(b.id));if(dead().length)repairList();else sheetClose()};
 
@@ -6842,7 +6842,7 @@ setInterval(()=>{try{const g=$('game');if(!S||!g||g.classList.contains('hide'))r
    r.wr=1;const hit=wreckBuildings(r.sev);
    if(hit.length){const by={};hit.forEach(b=>by[b.type]=(by[b.type]||0)+1);
     r.L.push('Edificios destruidos: '+hit.length+' ('+Object.entries(by).map(([k,v])=>v+' '+NM[k]).join(', ')+').');
-    r.L.push('Tócalos para repararlos con cristales mágicos y diamantino.')}
+    r.L.push('Tócalos para repararlos con diamantino.')}
    else r.L.push('Ningún edificio quedó destruido.');
    save();draw();ivReport()}catch(e){console.error(e)}
   return res}}
