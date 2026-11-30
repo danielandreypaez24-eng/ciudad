@@ -7628,7 +7628,7 @@ window.STN.bot=(s=18)=>`<svg class="ic bs" width="${s}" height="${s}" viewBox="0
 /* menú de la estructura (el contenido de pociones llega en la parte 2) */
 const _tw=tower;tower=function(b){if(b.type!='bot')return _tw(b);const c=cfg(),a=A();
  modal(head(b,'Boticario de '+c.name)+`<div class="bmx"><div class="bpt">${pic('intro',0)}</div><div><b>${esc(c.name)}</b><p class="m" style="margin:4px 0 0">Se ha instalado en tu ciudad. Pronto tendrá pociones y la Mochila Alquímica para tus héroes.</p></div></div>
- <div class="note">${a.bag?'Mochila Alquímica: adquirida.':'Mochila Alquímica: se ofrece con el establecimiento en nivel 8 y un héroe Alquimista.'}</div>${ADM?'<p><button onclick="botEdit()">Configurar a '+esc(c.name)+' (administrador)</button></p>':''}`)};
+ <div class="note">${a.bag?'Mochila Alquímica: adquirida.':'Mochila Alquímica: se ofrece con el establecimiento en nivel 5, un héroe Alquimista y 10 minutos de juego.'}</div>${ADM?'<p><button onclick="botEdit()">Configurar a '+esc(c.name)+' (administrador)</button></p>':''}`)};
 
 /* editor del administrador: nombre, imágenes PNG (conservan transparencia) y textos */
 window.botEdit=function(){if(!ADM)return;const c=cfg();let h='<div class="bed"><h2>Configurar alquimista</h2><label>Nombre<input id="bnm" maxlength="30" value="'+esc(c.name)+'"></label>'
@@ -7644,7 +7644,7 @@ window.botEdit=function(){if(!ADM)return;const c=cfg();let h='<div class="bed"><
   if(wr(x)){notice('Alquimista','Configuración guardada.');sheetClose()}}};
 
 /* contador oculto y evento de presentación */
-const need=()=>ADM?8000:NEED,lvOk=()=>ADM||E()>=7;let rp=false;
+const need=()=>ADM?8000:NEED,lvOk=()=>ADM||E()>=5;let rp=false;
 function ev(){const a=A();
  a.dlg=1;saveSoon();dlg('intro',null,[['Aceptar',()=>{a.ok=1;a.dlg=0;save();dlg('yes',()=>{place='bot';S.pend='bot';save();draw();try{tut()}catch(e){}})}],['No aceptar',()=>{a.no=1;a.dlg=0;save();dlg('no')}]])}
 let st=0;const saveSoon=()=>{if(!st)st=setTimeout(()=>{st=0;save()},300)};
@@ -7752,14 +7752,15 @@ if(window.EXP){const g='Boticario · Maelis';
  EXP.add(g,'Presentación de Maelis','Primer encuentro: ofrece instalar su boticario. Aceptar y rechazar muestran sus respuestas.',()=>botDlg('intro',null,[['Aceptar',()=>botDlg('yes'),'pri'],['No aceptar',()=>botDlg('no')]]));
  EXP.add(g,'Maelis se instala','Respuesta cuando aceptas su propuesta.',()=>botDlg('yes'));
  EXP.add(g,'Propuesta rechazada','Respuesta cuando no aceptas su propuesta.',()=>botDlg('no'));
- EXP.add(g,'Oferta de la Mochila Alquímica','Aparece con el establecimiento en nivel 8 y un héroe alquimista.',()=>botDlg('bag',null,[['Comprar',()=>botDlg('bagok'),'pri'],['En otro momento',()=>botDlg('bagno')]],bagCard));
+ EXP.add(g,'Oferta de la Mochila Alquímica','Aparece con el establecimiento en nivel 5, un héroe alquimista y 10 minutos de juego.',()=>botDlg('bag',null,[['Comprar',()=>botDlg('bagok'),'pri'],['En otro momento',()=>botDlg('bagno')]],bagCard));
  EXP.add(g,'Mochila comprada','Explicación de la mezcla inestable tras comprar la mochila.',()=>botDlg('bagok'));
  EXP.add(g,'Mochila rechazada','Respuesta cuando eliges «En otro momento».',()=>botDlg('bagno'))}
 let tw=0;
 setInterval(()=>{try{if(!S||$('game').classList.contains('hide')||document.hidden)return;const a=A();if(!a.ok)return;
  const b=S.b.find(x=>x.type=='bot'&&Date.now()>=x.end);if(!b)return;refill();
  const main=!place&&!SCR&&!SQ&&!$('ov').firstElementChild&&!document.querySelector('.fx9-ylk,.bdl');
- if(main&&!a.bag&&!a.s2&&(ADM||(E()>=8&&hasAlq()))&&!S.b.some(x=>Date.now()<x.end)){a.s2=1;save();
+ if(!ADM&&!a.bag&&!a.s2&&E()>=5&&hasAlq()&&(a.bms|0)<600000){a.bms=(a.bms|0)+1000;if(a.bms%10000==0)save()}
+ if(main&&!a.bag&&!a.s2&&(ADM||(E()>=5&&hasAlq()&&(a.bms|0)>=600000))&&!S.b.some(x=>Date.now()<x.end)){a.s2=1;save();
   botDlg('bag',null,[['Comprar',()=>{if(buyBag())botDlg('bagok');else notice('Boticario','Faltan recursos para la mochila.')},'pri',()=>!strict(BAGC)],['En otro momento',()=>botDlg('bagno')]],bagCard)}
  else if(main&&wOf()<2&&++tw>=40){tw=0;const c=document.querySelector(`#grid .c[data-x="${b.x}"][data-y="${b.y}"]`);if(c)fl('Necesita ayudantes',c,'var(--a)')}}catch(e){}},1000);
 })();
