@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.6.14   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.6.15   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -15,8 +15,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.6.14">
-<script id="app-version">window.APP_VERSION="6.6.14";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.6.15">
+<script id="app-version">window.APP_VERSION="6.6.15";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -781,7 +781,7 @@ min:'<path d="M7 21V8l5-5 5 5v13M10 21v-5h4v5M10 11h4"/>',
 mur:'<path d="M3 6h18v12H3zM3 12h18M9 6v6M15 12v6M6 12v6"/>',
 cs:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',cf:'<circle cx="12" cy="12" r="8"/><path d="M9 8v8M9 8h6M9 12h4"/>',
 cr:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/>',cd:'<path d="M12 3l8 7-8 11-8-11z"/>'};
-const CIC={"cs":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 8.9a3.1 3.1 0 1 0 0 6.2a3.1 3.1 0 1 0 0-6.2zM17.3 12.85 L19.7 12.85 L19.7 11.15 L17.3 11.15zM15.15 16.35 L16.84 18.05 L18.05 16.84 L16.35 15.15zM11.15 17.3 L11.15 19.7 L12.85 19.7 L12.85 17.3zM7.65 15.15 L5.95 16.84 L7.16 18.05 L8.85 16.35zM6.7 11.15 L4.3 11.15 L4.3 12.85 L6.7 12.85zM8.85 7.65 L7.16 5.95 L5.95 7.16 L7.65 8.85zM12.85 6.7 L12.85 4.3 L11.15 4.3 L11.15 6.7zM16.35 8.85 L18.05 7.16 L16.84 5.95 L15.15 7.65z","cf":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM16.4 6.2A6.1 6.1 0 1 0 16.4 17.8 7.2 7.2 0 0 1 16.4 6.2z","cr":"M12 2.2L20.6 7.1V16.9L12 21.8L3.4 16.9V7.1zM11.1 10.76 L4.95 7.21 L4.15 8.59 L10.3 12.14zM13.7 12.14 L19.85 8.59 L19.05 7.21 L12.9 10.76zM11.2 13.7 L11.2 20.4 L12.8 20.4 L12.8 13.7z","cd":"M7.2 3H16.8L22 9.2L12 21.2L2 9.2zM3.8 9.85 L20.2 9.85 L20.2 8.55 L3.8 8.55zM8.92 3.96 L7.92 8.16 L9.08 8.44 L10.08 4.24zM13.92 4.24 L14.92 8.44 L16.08 8.16 L15.08 3.96zM7.75 10.53 L10.75 17.63 L11.85 17.17 L8.85 10.07zM15.15 10.07 L12.15 17.17 L13.25 17.63 L16.25 10.53z","pie":"M6.2 5.2C8.1 3 15.8 3 18 5.4c2.5 2.7 3.4 7.4 1.3 11.2-1.8 3.3-5.3 4.9-7.9 4.9-4.3 0-7.7-2.4-8.5-6.3-.6-3 .2-7.5 3.3-10zM12 7.1L13.5 10.5L16.9 12L13.5 13.5L12 16.9L10.5 13.5L7.1 12L10.5 10.5z","cri":"M12 1.6L16.8 6.9V17.3L12 22.4L7.2 17.3V6.9zM11.35 5.6 L11.35 18.4 L12.65 18.4 L12.65 5.6zM2.2 14.2L4.5 11.6L6.8 14.2V18.6L4.5 20.6L2.2 18.6zM21.8 14.2L19.5 11.6L17.2 14.2V18.6L19.5 20.6L21.8 18.6z","pol":"M10.8 4 L14.04 9.36 L19.4 12.6 L14.04 15.84 L10.8 21.2 L7.56 15.84 L2.2 12.6 L7.56 9.36zM19 1.8 L20.35 4.05 L22.6 5.4 L20.35 6.75 L19 9 L17.65 6.75 L15.4 5.4 L17.65 4.05zM18.6 15.8 L19.73 17.67 L21.6 18.8 L19.73 19.93 L18.6 21.8 L17.47 19.93 L15.6 18.8 L17.47 17.67z","nuc":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15zM12 7.4a4.6 4.6 0 1 0 0 9.2a4.6 4.6 0 1 0 0-9.2zM12 10.3a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z","fel":"M12 21.2c-.4 0-.8-.1-1.1-.4C6.2 17 2.6 13.8 2.6 9.6 2.6 6.6 4.9 4.4 7.7 4.4c1.7 0 3.3.9 4.3 2.3 1-1.4 2.6-2.3 4.3-2.3 2.8 0 5.1 2.2 5.1 5.2 0 4.2-3.6 7.4-8.3 11.2-.3.3-.7.4-1.1.4z","men":"M5 5h14a1.4 1.4 0 0 1 0 2.8H5A1.4 1.4 0 0 1 5 5zM5 10.6h9a1.4 1.4 0 0 1 0 2.8H5a1.4 1.4 0 0 1 0-2.8zM5 16.2h14a1.4 1.4 0 0 1 0 2.8H5a1.4 1.4 0 0 1 0-2.8z"};
+const CIC={"ese":"M12 1.8c1.7 3.6 6.8 6.6 6.8 11.7a6.8 6.8 0 0 1-13.6 0C5.2 8.4 10.3 5.4 12 1.8zM12 11.2c-2 0-3.5 1-3.5 2.3 0 .6.4 1.2 1 1.6.7.5 1.6.8 2.5.8s1.8-.3 2.5-.8c.6-.4 1-1 1-1.6 0-1.3-1.5-2.3-3.5-2.3zM12 12.6a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z","cs":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 8.9a3.1 3.1 0 1 0 0 6.2a3.1 3.1 0 1 0 0-6.2zM17.3 12.85 L19.7 12.85 L19.7 11.15 L17.3 11.15zM15.15 16.35 L16.84 18.05 L18.05 16.84 L16.35 15.15zM11.15 17.3 L11.15 19.7 L12.85 19.7 L12.85 17.3zM7.65 15.15 L5.95 16.84 L7.16 18.05 L8.85 16.35zM6.7 11.15 L4.3 11.15 L4.3 12.85 L6.7 12.85zM8.85 7.65 L7.16 5.95 L5.95 7.16 L7.65 8.85zM12.85 6.7 L12.85 4.3 L11.15 4.3 L11.15 6.7zM16.35 8.85 L18.05 7.16 L16.84 5.95 L15.15 7.65z","cf":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM16.4 6.2A6.1 6.1 0 1 0 16.4 17.8 7.2 7.2 0 0 1 16.4 6.2z","cr":"M12 2.2L20.6 7.1V16.9L12 21.8L3.4 16.9V7.1zM11.1 10.76 L4.95 7.21 L4.15 8.59 L10.3 12.14zM13.7 12.14 L19.85 8.59 L19.05 7.21 L12.9 10.76zM11.2 13.7 L11.2 20.4 L12.8 20.4 L12.8 13.7z","cd":"M7.2 3H16.8L22 9.2L12 21.2L2 9.2zM3.8 9.85 L20.2 9.85 L20.2 8.55 L3.8 8.55zM8.92 3.96 L7.92 8.16 L9.08 8.44 L10.08 4.24zM13.92 4.24 L14.92 8.44 L16.08 8.16 L15.08 3.96zM7.75 10.53 L10.75 17.63 L11.85 17.17 L8.85 10.07zM15.15 10.07 L12.15 17.17 L13.25 17.63 L16.25 10.53z","pie":"M6.2 5.2C8.1 3 15.8 3 18 5.4c2.5 2.7 3.4 7.4 1.3 11.2-1.8 3.3-5.3 4.9-7.9 4.9-4.3 0-7.7-2.4-8.5-6.3-.6-3 .2-7.5 3.3-10zM12 7.1L13.5 10.5L16.9 12L13.5 13.5L12 16.9L10.5 13.5L7.1 12L10.5 10.5z","cri":"M12 1.6L16.8 6.9V17.3L12 22.4L7.2 17.3V6.9zM11.35 5.6 L11.35 18.4 L12.65 18.4 L12.65 5.6zM2.2 14.2L4.5 11.6L6.8 14.2V18.6L4.5 20.6L2.2 18.6zM21.8 14.2L19.5 11.6L17.2 14.2V18.6L19.5 20.6L21.8 18.6z","pol":"M10.8 4 L14.04 9.36 L19.4 12.6 L14.04 15.84 L10.8 21.2 L7.56 15.84 L2.2 12.6 L7.56 9.36zM19 1.8 L20.35 4.05 L22.6 5.4 L20.35 6.75 L19 9 L17.65 6.75 L15.4 5.4 L17.65 4.05zM18.6 15.8 L19.73 17.67 L21.6 18.8 L19.73 19.93 L18.6 21.8 L17.47 19.93 L15.6 18.8 L17.47 17.67z","nuc":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15zM12 7.4a4.6 4.6 0 1 0 0 9.2a4.6 4.6 0 1 0 0-9.2zM12 10.3a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4z","fel":"M12 21.2c-.4 0-.8-.1-1.1-.4C6.2 17 2.6 13.8 2.6 9.6 2.6 6.6 4.9 4.4 7.7 4.4c1.7 0 3.3.9 4.3 2.3 1-1.4 2.6-2.3 4.3-2.3 2.8 0 5.1 2.2 5.1 5.2 0 4.2-3.6 7.4-8.3 11.2-.3.3-.7.4-1.1.4z","men":"M5 5h14a1.4 1.4 0 0 1 0 2.8H5A1.4 1.4 0 0 1 5 5zM5 10.6h9a1.4 1.4 0 0 1 0 2.8H5a1.4 1.4 0 0 1 0-2.8zM5 16.2h14a1.4 1.4 0 0 1 0 2.8H5a1.4 1.4 0 0 1 0-2.8z"};
 const ic=(k,s=18)=>CIC[k]?`<svg class="ci" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" stroke="none" aria-hidden="true"><path d="${CIC[k]}"/></svg>`:window.STN&&STN[k]?STN[k](s):`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24">${I[k]}</svg>`;
 /* ===== Símbolo por CLASE (guerrero espadas, mago bastón con destello, arquero arco, escudero escudo) — héroes, aliados, rivales de duelo ===== */
 const CLSYM={
@@ -1171,7 +1171,7 @@ const modal=h=>{const k=h.indexOf('<!--E-->'),a=k<0?'':h.slice(0,k),b=k<0?h:h.sl
  /* misma ventana redibujada (comprar, fabricar, cambiar cantidad): se conserva el scroll para que no salte hacia arriba */
  try{const np=ov.querySelector('.panel.pm'),t=np&&np.querySelector('h2'),ac=np&&np.querySelector('.hwa .pri'),mk=(t?t.textContent:'')+'|'+(ac?ac.textContent:'');ov._mk=mk;if(op&&mk0===mk&&mk!=='|'){const nb=np.querySelector('.pmb');if(nb)nb.scrollTop=s1;np.scrollTop=s2}}catch(e){}};
 const pipsN=(t,n)=>Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
-const chipsCost=c=>{const all=can(c);return Object.entries(c).map(([k,v])=>{const sh=have(k)<v,dd=sh&&all&&DQ[k]?Math.ceil((v-have(k))/DQ[k]):0,x=dd?`<span class="cdx" title="Cubierto con diamantino">${ic('cd',11)}${dd}</span>`:'',I2=INV[k]||['Piedras','var(--m)'];return CN[k]?`<span class="cc${!sh||all?'':' no'}" style="color:var(--k-${k})">${ic(CN[k][0],14)}<b>${v}</b><em>${CN[k][1]}</em>${x}</span>`:`<span class="cc${!sh||all?'':' no'}" style="color:${I2[1]}">${ic(({cristal:'cri',polvo:'pol',nucleo:'nuc',piedra:'pie'})[k]||'cri',14)}<b>${v}</b><em>${I2[0]}</em>${x}</span>`}).join('')};
+const chipsCost=c=>{const all=can(c);return Object.entries(c).map(([k,v])=>{const sh=have(k)<v,dd=sh&&all&&DQ[k]?Math.ceil((v-have(k))/DQ[k]):0,x=dd?`<span class="cdx" title="Cubierto con diamantino">${ic('cd',11)}${dd}</span>`:'',I2=INV[k]||['Piedras','var(--m)'];return CN[k]?`<span class="cc${!sh||all?'':' no'}" style="color:var(--k-${k})">${ic(CN[k][0],14)}<b>${v}</b><em>${CN[k][1]}</em>${x}</span>`:`<span class="cc${!sh||all?'':' no'}" style="color:${I2[1]}">${ic(({cristal:'cri',polvo:'pol',nucleo:'nuc',esencia:'ese',piedra:'pie'})[k]||'cri',14)}<b>${v}</b><em>${I2[0]}</em>${x}</span>`}).join('')};
 const reqRow=(t,ok,v='')=>`<div class="req${ok?' ok':''}"><i>${ok?'✓':'✕'}</i><span>${t}</span><em>${v}</em></div>`;
 function capBar(c){const p=capParts(c),t=p.base+p.st+p.pr,w=v=>100*v/t+'%',sw=(col,l,v)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${l}</td><td>+${v}</td></tr>`;
  return `<div class="bar" style="display:flex;height:10px"><i style="width:${w(p.base)};background:var(--m)"></i><i style="width:${w(p.st)};background:var(--k-${c})"></i><i style="width:${w(p.pr)};background:var(--a)"></i></div>
@@ -1235,7 +1235,7 @@ $('mb').onclick=()=>{if(S.step==4)S.step=5;const cnt=t=>S.b.filter(b=>b.type==t&
  <div class="mst"><div onclick="poblacion()" style="cursor:pointer"><span class="mi">${ic('pop',18)}</span><b>${S.pop}</b><span class="m">Habitantes</span></div><div><span class="mi">${ic('her',18)}</span><b>${S.heroes.length}</b><span class="m">Héroes</span></div>${E()>=2&&tl?`<div><span class="mi">${MONI('melee',false,18)}</span><b>${dn}/${tl}</b><span class="m">Niveles</span></div>`:''}</div>
  <div class="sx">Dinero</div>${money}<p class="m dnote">1 diamantino = 5 solares, filares o recursos · o 1 piedra / cristal mágico</p><div class="sx">Felicidad</div>${felHTML()}
  <div class="sx">Inventario mágico</div>
-  <div class="inv"><div style="color:var(--m)"><span class="iv">${ic('pie',22)}</span><span class="it"><b>${S.inv.piedra||0}</b><span class="m">Piedras mágicas</span></span></div><div style="color:var(--b)"><span class="iv">${ic('cri',22)}</span><span class="it"><b>${S.inv.cristal||0}</b><span class="m">Cristales mágicos</span></span></div><div style="color:var(--a)"><span class="iv">${ic('pol',22)}</span><span class="it"><b>${S.inv.polvo||0}</b><span class="m">Polvo arcano</span></span></div><div style="color:var(--r)"><span class="iv">${ic('nuc',22)}</span><span class="it"><b>${S.inv.nucleo||0}</b><span class="m">Núcleos de jefe</span></span></div></div>
+  <div class="inv"><div style="color:var(--m)"><span class="iv">${ic('pie',22)}</span><span class="it"><b>${S.inv.piedra||0}</b><span class="m">Piedras mágicas</span></span></div><div style="color:var(--b)"><span class="iv">${ic('cri',22)}</span><span class="it"><b>${S.inv.cristal||0}</b><span class="m">Cristales mágicos</span></span></div><div style="color:var(--a)"><span class="iv">${ic('pol',22)}</span><span class="it"><b>${S.inv.polvo||0}</b><span class="m">Polvo arcano</span></span></div><div style="color:var(--r)"><span class="iv">${ic('nuc',22)}</span><span class="it"><b>${S.inv.nucleo||0}</b><span class="m">Núcleos de jefe</span></span></div><div style="color:#5fcf7a;grid-column:1/-1"><span class="iv">${ic('ese',22)}</span><span class="it"><b>${S.inv.esencia||0}</b><span class="m">Esencia monstruosa</span></span></div></div>
   <div class="sx">Estructuras</div><div class="mgrid">${tiles}</div>
  <div class="mft"><button onclick="save();sheetClose();slots()">Partidas</button><button onclick="sheetClose()">Cerrar</button></div>
  </div></div>`;tut()};
@@ -2142,7 +2142,7 @@ async function sqWave(){SQ.busy=true;B.log.push(`Oleada ${SQ.wi+1} superada.`);s
 
 
 /* ===== ETAPA 8: habitantes individuales, eventos sociales con decisiones, mercado y esencias monstruosas ===== */
-INV.esencia=['Esencias','var(--r)'];
+INV.esencia=['Esencia monstruosa','#5fcf7a'];
 const HT={optimista:'Optimista',trabajador:'Trabajador',casero:'Hogareño',nervioso:'Nervioso'};
 const HN=['Aldo','Brisa','Cato','Dora','Elio','Fina','Gael','Hana','Iván','Jade','Kira','Lino','Mara','Nico','Olga','Pablo','Rosa','Saúl','Tina','Ulises','Vera','Wilo','Xena','Yago','Zoe'];
 function habSync(){if(!S)return;S.hab=S.hab||[];const ks=Object.keys(HT);
@@ -6316,7 +6316,7 @@ const LOW=matchMedia('(max-width:700px),(pointer:coarse)').matches;
 const hasSQ=()=>typeof SQ!=='undefined'&&SQ&&SQ.m&&SQ.hs&&!!$('sqM');
 const isMelee=u=>!!u&&(u.cls=='guerrero'||u.cls=='escudero');
 const NMI={solar:['Solar','Solares'],filar:['Filar','Filares'],recursos:['Recurso','Recursos'],diamantino:['Diamantino','Diamantinos'],piedra:['Piedra mágica','Piedras mágicas'],cristal:['Cristal mágico','Cristales mágicos'],polvo:['Polvo arcano','Polvo arcano'],esencia:['Esencia monstruosa','Esencias monstruosas'],nucleo:['Núcleo de jefe','Núcleos de jefe']};
-const icol=k=>CN[k]?'var(--k-'+k+')':(k=='cristal'?'var(--b)':k=='esencia'?'var(--r)':'var(--a)');
+const icol=k=>CN[k]?'var(--k-'+k+')':(k=='cristal'?'var(--b)':k=='esencia'?'#5fcf7a':'var(--a)');
 const itx=(k,g)=>'+'+g+' '+((NMI[k]||[k,k])[g==1?0:1]);
 
 /* ---------- alcance: los héroes cuerpo a cuerpo solo llegan a la primera línea enemiga mientras quede alguien ---------- */
@@ -7715,7 +7715,7 @@ const TINT={bag:'#c9a566',vida:'#e0405a',bomb:'#ff8a2a',mana:'#4a90e8'};
 const ico=k=>{const u=cfg().img[k];if(u)return `<img src="${u}" alt="">`;return GL[k]?`<svg class="ic" viewBox="0 0 24 24" style="color:${TINT[k]}" aria-hidden="true">${GL[k]}</svg>`:''};
 window.botTint=TINT;
 window.botIco=ico;window.botImg=k=>cfg().img[k]||null;window.botSetImg=(k,u)=>{const x=cfg();if(u)x.img[k]=u;else delete x.img[k];return wr(x)};window.botRes=res;window.botItems=ITEMS;
-const chips=c=>Object.entries(c).map(([k,v])=>{const sh=have(k)<v,I2=INV[k]||['Piedras','var(--m)'];return CN[k]?`<span class="cc${sh?' no':''}" style="color:var(--k-${k})">${ic(CN[k][0],14)}<b>${v}</b><em>${CN[k][1]}</em></span>`:`<span class="cc${sh?' no':''}" style="color:${I2[1]}">${ic(({cristal:'cri',polvo:'pol',nucleo:'nuc',piedra:'pie'})[k]||'cri',14)}<b>${v}</b><em>${I2[0]}</em></span>`}).join('');
+const chips=c=>Object.entries(c).map(([k,v])=>{const sh=have(k)<v,I2=INV[k]||['Piedras','var(--m)'];return CN[k]?`<span class="cc${sh?' no':''}" style="color:var(--k-${k})">${ic(CN[k][0],14)}<b>${v}</b><em>${CN[k][1]}</em></span>`:`<span class="cc${sh?' no':''}" style="color:${I2[1]}">${ic(({cristal:'cri',polvo:'pol',nucleo:'nuc',esencia:'ese',piedra:'pie'})[k]||'cri',14)}<b>${v}</b><em>${I2[0]}</em></span>`}).join('');
 const bagCard=()=>`<div class="ucard bgx"><div class="uct"><span style="display:flex;gap:10px;align-items:center"><span class="ib bic" style="--bc:${TINT.bag}">${ico('bag')}</span><b>Mochila Alquímica</b></span><span class="chip a">Herramienta especial</span></div><div class="cost">${chips(BAGC)}</div></div>`;
 
 /* ---- existencias y reposición (cada objeto con su propio temporizador) ---- */
@@ -8217,7 +8217,7 @@ const card=k=>{
 /* ---- tarjetas del mercado ---- */
 const solarChip=v=>`<span class="cc" style="color:var(--k-solar)">${ic('cs',14)}<b>${v}</b><em>Solar</em></span>`;
 const MTONE={recursos:'var(--k-recursos)',cristal:'var(--b)',polvo:'var(--a)',esencia:'var(--r)',nucleo:'var(--r)'};
-const mIcon={recursos:'cr',cristal:'cri',polvo:'pol',esencia:'ese',nucleo:'nuc'};
+const mIcon={recursos:'cr',cristal:'cri',polvo:'pol',esencia:'ese',nucleo:'nuc',esencia:'ese'};
 const mSell=(k,p)=>{const h=have(k),nm=k=='recursos'?'Recursos':((typeof INV!=='undefined'&&INV[k]&&INV[k][0])||k);
  return `<div class="card sc mk" style="--tone:${MTONE[k]||'var(--a)'}"><div class="sct"><div class="ib">${ico(mIcon[k]||'cri',29)}</div><div class="scn"><b>${nm}</b></div><span class="shn">Tienes ${h}</span></div>
  <p class="shd">Véndelo al mercado y recibe solares al instante.</p>
@@ -8445,13 +8445,13 @@ setInterval(function(){try{
  if(E()>=5&&!S.mail5){S.mail5=1;MAIL.send('¡Establecimiento nivel 5!','Tu establecimiento alcanzó el nivel 5. Como recompensa, recibe 120 diamantinos. ¡Gracias por hacer crecer tu ciudad!',{diamantino:120})}
 }catch(e){}},2500);
 setInterval(function(){try{
- var g=document.getElementById('game'),box=document.getElementById('alerts'),b=document.getElementById('gfb');
+ var g=document.getElementById('game'),b=document.getElementById('gfb');
  var show=typeof ADM!=='undefined'&&ADM&&typeof S!=='undefined'&&S&&S.coins&&!S.gift200&&g&&!g.classList.contains('hide');
  if(!show){if(b)b.remove();return}
- if(!box){box=document.createElement('div');box.id='alerts';g.appendChild(box)}
- if(!b){b=document.createElement('button');b.id='gfb';b.type='button';b.textContent='Reclamar regalo';b.style.color='var(--a)';
+ if(!b){b=document.createElement('button');b.id='gfb';b.type='button';b.textContent='🎁 Reclamar regalo (200 diamantino)';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;width:auto;margin:0;padding:10px 18px;font-size:14px;font-weight:700;border-radius:999px;border:2px solid var(--a);background:var(--s);color:var(--a);box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer';
   b.onclick=function(){if(!S||S.gift200)return;S.gift200=1;S.coins.diamantino=(S.coins.diamantino||0)+200;try{save();if(typeof coins=='function')coins()}catch(e){}
-   try{notice('Regalo reclamado','Recibiste 200 diamantinos.')}catch(e){}b.remove()};box.appendChild(b)}
+   try{notice('Regalo reclamado','Recibiste 200 diamantinos.')}catch(e){}b.remove()};document.body.appendChild(b)}
 }catch(e){}},900);
 })();
 </script>
