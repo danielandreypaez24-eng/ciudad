@@ -4914,7 +4914,9 @@ const spd=cls=>(typeof SPD!=='undefined'&&SPD[cls])||1;
 const clsOf=u=>(typeof CLS!=='undefined'?(CLS[u.cls]||CLS.guerrero):{n:'Héroe',pos:'Primera línea'});
 const front=u=>clsOf(u).pos=='Primera línea',melee=u=>u.cls=='guerrero'||u.cls=='escudero';
 const isPhys=id=>typeof PHYS!=='undefined'&&PHYS.has(id);
-const cst=id=>{if(id=='gp')return{r:'st',v:0};const k=SKL[id];return{r:isPhys(id)?'st':'mp',v:k.mp|0}};
+/* habilidad efectiva del jugador local: rango del Caldero (potencia, recarga, coste) + bono de nivel, igual que en Aventuras */
+const effSk=(id,u)=>{const k=SKL[id];if(!k||!u)return k;try{const h=S.heroes.find(x=>x.n==u.n);if(!h)return k;const r=skRank(h,id);let e=r>1?skEff(k,r):k;if(['dmg','mag','slow','psn'].includes(k.k)&&lvPow(h)>0)e={...e,v:(e.v||0)+lvPow(h)};return e}catch(e){return k}};
+const cst=(id,u)=>{if(id=='gp')return{r:'st',v:0};const k=u?effSk(id,u):SKL[id];return{r:isPhys(id)?'st':'mp',v:k.mp|0}};
 const mkU=x=>{const cls=x.cls||'guerrero',lv=x.lv|0,s=stOf(cls,lv);return{n:x.n,cls,lv,col:(typeof HCOL!=='undefined'&&HCOL.includes(x.col))?x.col:'',atk:x.atk|0,hp:x.hp|0,mhp:x.hp|0,mp:x.mp|0,mmp:x.mp|0,st:s,mst:s,sk:(x.sk||[]).filter(id=>typeof SKL!=='undefined'&&SKL[id]&&OK.includes(SKL[id].k)),gp:x.gp||null,g:0,tk:0,eva:0,rg:0,pz:0,mk:0,cd:{}}};
 const alive=a=>a.map((u,i)=>u.hp>0?i:-1).filter(i=>i>=0);
 const ord=a=>alive(a); /* orden de actuación: de izquierda a derecha, como se ven las tarjetas */ /* orden de actuación: más rápido primero */
@@ -4994,9 +4996,9 @@ function upd(){if(!R||!$$('pvM'))return;const st=R.st,mine=st.turn==R.me&&!st.wi
  $$('pvr').textContent='vs '+R.rn+(R.cd?' · Preparando…':'');
  $$('pvLog').innerHTML=st.log.slice(-30).reverse().map(l=>`<div class="m">${esc(l)}</div>`).join('');
  if(st.win){$$('pvA').innerHTML=R.res||'<div class="qtn">Calculando resultado…</div>';return}
- const off=!mine||R.busy||!au||au.hp<=0||!!R.sup,lim=LIM[au&&au.cls]||[3,2],tg=E[R.t],al=U[R.a],ak=R.arm&&SKL[R.arm],tot=au?au.atk+(ak&&['dmg','mag','slow','psn'].includes(ak.k)?ak.v:0):0;
+ const off=!mine||R.busy||!au||au.hp<=0||!!R.sup,lim=LIM[au&&au.cls]||[3,2],tg=E[R.t],al=U[R.a],ak=R.arm&&SKL[R.arm],tot=au?au.atk+(ak&&['dmg','mag','slow','psn'].includes(ak.k)?(mine?effSk(R.arm,au).v:ak.v):0):0;
  const txt=R.alq?`Alquimia: elige ${(R.alq=='qb'||R.alq=='qz')?'un <b>enemigo</b>':'un <b>héroe aliado</b>'} para usar <b>${AQN[R.alq]}</b>`:R.sup?`Elige a quién curar con <b>${R.sup=='sb'?'Botiquín':'Vendaje'}</b> · toca un héroe herido`:R.cd?'El duelo está por comenzar…':mine?`Turno de <b>${esc(au.n)}</b>${tg&&tg.hp>0?' · Objetivo: <b>'+esc(tg.n)+'</b>':''}${healer&&al&&al.hp>0?' · Aliado: <b>'+esc(al.n)+'</b>':''}`:`Esperando la jugada de <b>${esc(R.rn)}</b>…`;
- const ab=(au?au.sk:[]).map(id=>{const k=SKL[id],c=cst(id),cd=au.cd[id]|0,dis=off||cd>0||(au[c.r]|0)<c.v||(k.k=='phx'&&(au.px||au.pu)),ct=c.v+' '+(c.r=='st'?'res.':'maná'),why=dis?(cd>0?'Recarga: '+cd+' ronda(s)':off?'Espera tu turno':'Falta de '+(c.r=='st'?'resistencia':'maná')):'';
+ const ab=(au?au.sk:[]).map(id=>{const k=SKL[id],c=cst(id,mine?au:null),cd=au.cd[id]|0,dis=off||cd>0||(au[c.r]|0)<c.v||(k.k=='phx'&&(au.px||au.pu)),ct=c.v+' '+(c.r=='st'?'res.':'maná'),why=dis?(cd>0?'Recarga: '+cd+' ronda(s)':off?'Espera tu turno':'Falta de '+(c.r=='st'?'resistencia':'maná')):'';
    return `<button class="qab${R.arm==id?' qon':''}" aria-pressed="${R.arm==id}" ${dis?'disabled':''} data-sk="${id}" data-who="d" data-rk="${(()=>{try{const h=S.heroes.find(x=>x.n==au.n);return h?skRank(h,id):1}catch(e){return 1}})()}" data-why="${esc(why)}" aria-label="${esc(k.n)}" onclick="PVB.arm('${id}')"><b>${esc(narrow.matches?k.n:k.n.slice(0,2))}</b><small>${cd>0?'R'+cd:esc(ct)}</small></button>`}).join('')+Array.from({length:Math.max(0,lim[0]-(au?au.sk.length:0))},()=>'<div class="qpv" title="Espacio de habilidad activa libre">+</div>').join('');
  const pv=Array.from({length:lim[1]},()=>'<div class="qpv" title="Espacio de habilidad pasiva libre"></div>').join('');
  const gcd=au?(au.cd.gp|0):0,gOff=off||!au||!au.gp||gcd>0,sv=st.sup[R.me].v|0,sb=st.sup[R.me].b|0;
@@ -5013,13 +5015,13 @@ function skipCC(ns,ln,ev){ev.sk=ev.sk||[];let g=0;
   if(nx!=null)ns.ai=nx;
   else{const ot=side=='a'?'b':'a';ns.bt=ns.bt||{a:0,b:0};ns.bt[side]=0;ns.turn=ot;aqTick(ns,side,ln,ev);upkeep(ns.u[ot]);ns.ai=ord(ns.u[ot])[0]||0;ln.push(`— Turno de ${ot==R.me?'tu equipo':R.rn} —`)}}}
 function hit(t,d){if(t.eva>0){t.eva--;return 0}if(t.g>0){d=Math.max(1,d-t.g);t.g=0}if(t.mk>0&&d>0){d++;t.mk--}return Math.max(1,d)}
-function upkeep(list){list.forEach(u=>{if(u.hp<=0)return;if(u.pz>0){u.hp=Math.max(1,u.hp-1);u.pz--}if(u.rg>0){u.hp=Math.min(u.mhp,u.hp+1);u.rg--}if(u.tk>0)u.tk--;u.mp=Math.min(u.mmp,u.mp+1);u.st=Math.min(u.mst|0,(u.st|0)+1);for(const k in u.cd)u.cd[k]=Math.max(0,u.cd[k]-1)})}
+function upkeep(list){list.forEach(u=>{if(u.hp<=0)return;if(u.pz>0){u.hp=Math.max(1,u.hp-1);u.pz--}if(u.bn>0){u.hp=Math.max(1,u.hp-1);u.bn--}if(u.rg>0){u.hp=Math.min(u.mhp,u.hp+1);u.rg--}if(u.tk>0)u.tk--;u.mp=Math.min(u.mmp,u.mp+1);u.st=Math.min(u.mst|0,(u.st|0)+1);for(const k in u.cd)u.cd[k]=Math.max(0,u.cd[k]-1)})}
 async function act(a,fr){const st=R.st;if(R.cd||R.busy||st.win||st.turn!=R.me)return;const ns=clone(st),U=ns.u[R.me],E=ns.u[R.o],u=U[ns.ai];if(!u||u.hp<=0)return;
- const k=typeof SKL!=='undefined'?SKL[a]:null,kind=k?k.k:null,needT=a=='atk'||a=='gp'||a=='qb'||a=='qz'||['dmg','mag','slow','psn','mark','bind','freeze','petr'].includes(kind);
+ const k=typeof SKL!=='undefined'?effSk(a,u):null,kind=k?k.k:null,needT=a=='atk'||a=='gp'||a=='qb'||a=='qz'||['dmg','mag','slow','psn','mark','bind','freeze','petr'].includes(kind);
  let j=R.t;const tk=alive(E).filter(i=>E[i].tk>0);if(tk.length&&!tk.includes(j))j=tk[0];if(needT&&(!E[j]||E[j].hp<=0))return;
  if(k&&(!u.sk.includes(a)||(u.cd[a]|0)>0))return;if(a=='gp'&&(!u.gp||(u.cd.gp|0)>0))return;
  if(kind=='phx'&&(u.px||u.pu)){notice('Sin efecto','El Último resplandor ya está activo o ya se usó en este duelo.');return}
- const cost=(a=='gp'||k)?cst(a):null;if(cost&&(u[cost.r]|0)<cost.v)return;
+ const cost=(a=='gp'||k)?cst(a,u):null;if(cost&&(u[cost.r]|0)<cost.v)return;
  let ally=U[R.a]&&U[R.a].hp>0?R.a:alive(U).sort((x,y)=>U[x].hp/U[x].mhp-U[y].hp/U[y].mhp)[0];
  if((a=='sb'||a=='sv')){const al=U[ally];if(!ns.sup[R.me][a=='sb'?'b':'v']||!al||al.mhp-al.hp<=0){notice('Sin efecto','Ese aliado ya tiene la vida completa.');return}
   if(a=='sb'&&((ns.bt&&ns.bt[R.me])|0)>=2){notice('Límite del turno','Solo puedes usar 2 botiquines por turno.');return}
@@ -5051,7 +5053,7 @@ async function act(a,fr){const st=R.st;if(R.cd||R.busy||st.win||st.turn!=R.me)re
   const sp=window.ALQ_CFG.selfPct;if(sp>0){const sd=Math.max(1,Math.round(d0*sp/100));lose(u,sd,ln);ln.push(`${u.n} sufre ${sd} de daño por la mezcla.`)}}
  else if(a=='sb'||a=='sv'){const al=U[ally],g=Math.min(HEAL[a=='sb'?'b':'v'],al.mhp-al.hp);al.hp+=g;ns.sup[R.me][a=='sb'?'b':'v']--;ns.bt=ns.bt||{a:0,b:0};ns.vs=ns.vs||{a:0,b:0};if(a=='sb')ns.bt[R.me]++;else ns.vs[R.me]++;ev.x='+'+g;ev.j=ally;ev.o=R.me;ev.hl=[{0:ally,1:g}];ev.sup=a;ln.push(`${u.n} usa ${a=='sb'?'un botiquín':'un vendaje'} sobre ${al.n}: +${g} HP.`);try{if(S&&S.sup){const f=a=='sb'?'botiquin':'vendaje';S.sup[f]=Math.max(0,(S.sup[f]|0)-1);save()}}catch(e){}}
  else{u.cd[a]=k.cd||0;ev.k=a;ln.push(`${u.n} usa ${k.n}.`);
-  if(['dmg','mag','slow','psn'].includes(kind)){let vv=k.v;if(u.ec>0&&['mag','slow','psn'].includes(kind)){vv=Math.max(vv+1,Math.round(vv*1.5));u.ec=0;ln.push('¡Resonancia! La habilidad hace +50 %.')}vv=Math.max(1,vv-icd);const d=Math.max(1,hit(t,vv)||1);lose(t,d,ln);if(kind=='slow')t.slw=2;if(kind=='psn'){t.pz=3;t.hp=Math.max(1,t.hp)}ev.d=d;ln.push(`${t.n} recibe ${d} de daño.`)}
+  if(['dmg','mag','slow','psn'].includes(kind)){let vv=k.v;if(u.ec>0&&['mag','slow','psn'].includes(kind)){vv=Math.max(vv+1,Math.round(vv*1.5));u.ec=0;ln.push('¡Resonancia! La habilidad hace +50 %.')}vv=Math.max(1,vv-icd);const d=Math.max(1,hit(t,vv)||1);lose(t,d,ln);if(kind=='slow')t.slw=2;if(kind=='psn'){t.pz=3;t.hp=Math.max(1,t.hp)}if(a=='bola'&&t.hp>0){t.bn=2;ln.push(`${t.n} arde: -1 HP durante 2 turnos.`)}ev.d=d;ln.push(`${t.n} recibe ${d} de daño.`)}
   else if(kind=='guard'){u.g=Math.max(u.g,k.v);ev.x='Guardia '+k.v}
   else if(kind=='heal'){const al=U[ally],g=Math.min(k.v,al.mhp-al.hp);al.hp+=g;ev.x='+'+g;ev.j=ally;ev.o=R.me;ev.hl=[{0:ally,1:g}];ln.push(`${al.n} recupera ${g} HP.`)}
   else if(kind=='gheal'){ev.hl=[];alive(U).forEach(i=>{const g0=Math.min(k.v,U[i].mhp-U[i].hp);U[i].hp+=g0;if(g0>0)ev.hl.push({0:i,1:g0})});ev.x='+'+k.v;ln.push('La curación grupal alcanza a todo el grupo.')}
@@ -5148,7 +5150,7 @@ alq:()=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me||R.sup)return;const old=
  aqNo:()=>{if(R){R.alq=null;upd()}},
  arm:id=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me)return;R.arm=R.arm==id?null:id;R.armSeq=R.st.seq;upd()},
  go:async w=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me)return;const id=R.arm;R.arm=null;
-  if(id){await act(id,true);if(!R||R.st.win||R.st.turn!=R.me)return;const u=R.st.u[R.me][R.st.ai];if(!u||u.hp<=0)return}
+  if(id){await act(id,true);if(!R||R.st.win||R.st.turn!=R.me)return;const u=R.st.u[R.me][R.st.ai];if(!u||u.hp<=0)return;await tick(700)}
   return act(w)},
  log:()=>{const l=$$('pvLog');if(l)l.classList.toggle('on')},
  sup:()=>{if(!R||R.busy||R.cd||R.st.win||R.st.turn!=R.me)return;R.alq=null;{const o2=$$('pvaw');if(o2)o2.remove()}const old=$$('pvsw');if(old){old.remove();return}
@@ -6762,13 +6764,15 @@ window.__DEM=DEM;
    · Tras perder una invasión demoníaca se destruyen edificios según lo que faltó de defensa (S.ivrep.sev, 0 a 1):
      faltó casi todo → la mayoría; faltó poco → uno o ninguno. El establecimiento central y las decoraciones/caminos no se destruyen.
    · Un edificio destruido se ve gris, agrietado y con humo, deja de funcionar (se trata como «no construido») y libera a sus trabajadores.
-   · Repararlo cuesta solo diamantino (ya no cristales mágicos), más caro cuanto más alto es su nivel (muros: la mitad). */
+   · Repararlo cuesta solares, filares y recursos (y esencia monstruosa desde el nivel 5), más caro cuanto más alto es su nivel. Los muros son mucho más baratos y reciben los golpes primero. */
 (function(){
 'use strict';
 const FAR=8640000000000000; /* fecha máxima: «aún no construido» y válida en JSON */
 const RP={cr:2,dia:2,wall:1};
-const repCost=b=>{const l=L(b);return b.type=='mur'?{cristal:0,diamantino:RP.wall*l}:{cristal:0,diamantino:RP.dia*l+1}};
-const canPay=c=>(S.inv.cristal||0)>=c.cristal&&(S.coins.diamantino||0)>=c.diamantino;
+const repCost=b=>{const l=L(b);if(b.type=='mur')return{solar:15*l,recursos:2*l};const c={solar:40*l,filar:15*l,recursos:5*l};if(l>=5)c.esencia=l-4;return c};
+const canPay=c=>can(c);
+const NMC={solar:['solar','solares'],filar:['filar','filares'],recursos:['recurso','recursos'],esencia:['esencia monstruosa','esencias monstruosas']};
+const costTxt=c=>Object.entries(c).filter(x=>x[1]>0).map(([k,v])=>v+' '+(NMC[k]?NMC[k][v==1?0:1]:k)).join(' · ');
 const dead=()=>S.b.filter(b=>b.dead);
 window.wreckList=dead;
 window.__wreck=wreckBuildings;
@@ -6778,8 +6782,9 @@ function wreckBuildings(sev){
  /* una derrota SIEMPRE destruye edificios: desde el 15 % de los edificios (mínimo 1) hasta el 70 % si faltó casi toda la defensa */
  const share=0.15+0.55*Math.max(0,Math.min(1,sev));
  let k=el.length?Math.max(1,Math.round(el.length*share)):0;k=Math.min(k,el.length);
- for(let i=el.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[el[i],el[j]]=[el[j],el[i]]}
- const hit=el.slice(0,k);
+ const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ /* prioridad: primero caen los muros (amortiguan); solo si no alcanzan se dañan otros edificios */
+ const hit=sh(el.filter(b=>b.type=='mur')).concat(sh(el.filter(b=>b.type!='mur'))).slice(0,k);
  hit.forEach(b=>{b.dead=1;b.end0=b.end;b.end=FAR;b.d=b.d||1;b.rest=0;b.w=0;delete b.nl});
  return hit}
 
@@ -6801,23 +6806,23 @@ setInterval(()=>{try{if(S&&G&&!$('game').classList.contains('hide'))paintWrecks(
 
 /* ---------- reparar ---------- */
 function repairOne(id,quiet){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return false;const c=repCost(b);if(!canPay(c))return false;
- S.inv.cristal-=c.cristal;S.coins.diamantino-=c.diamantino;
+ spend(c);
  b.end=b.end0!=null?b.end0:0;delete b.dead;delete b.end0;b.last=Date.now();
  save();draw();
  try{const el=G[b.y*GW+b.x];const r=el.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,14,'var(--a)');fl('Reparado',el,'var(--a)')}catch(e){}
  return true}
-const rows=b=>{const c=repCost(b);return reqRow('Diamantino',(S.coins.diamantino||0)>=c.diamantino,Math.floor(S.coins.diamantino||0)+'/'+c.diamantino)};
+const rows=b=>`<div class="uc"><div><span class="m">Costo de reparación</span><div class="cost">${chipsCost(repCost(b))}</div></div></div>`;
 function repairUI(id){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return;const c=repCost(b),ok=canPay(c);
  modal(`<div class="uh"><div class="ib big">${ic(b.type,30)}</div><div class="uhi"><h2>${NM[b.type]}</h2><span class="m" style="color:var(--r)">Destruido · nivel ${L(b)}</span></div></div><!--E-->
  <div class="note warn">Este edificio quedó en ruinas y no funciona hasta que lo repares.</div>
- <div class="reqs">${rows(b)}</div>
+ ${rows(b)}
  <div class="pmf two"><button class="pri" ${ok?'':'disabled'} onclick="wreckRepair(${b.id})">Reparar</button><button onclick="sheetClose()">Cerrar</button></div>`)}
 function repairList(){const ds=dead();if(!ds.length){sheetClose();return}
- const tot=ds.reduce((a,b)=>{const c=repCost(b);a.cristal+=c.cristal;a.diamantino+=c.diamantino;return a},{cristal:0,diamantino:0}),ok=canPay(tot);
+ const tot=ds.reduce((a,b)=>{const c=repCost(b);for(const k in c)a[k]=(a[k]||0)+c[k];return a},{}),ok=canPay(tot);
  modal(`<div class="uh"><div class="ib big">${ic('mur',30)}</div><div class="uhi"><h2>Edificios destruidos</h2><span class="m">${ds.length} en ruinas</span></div></div><!--E-->
- <div>${ds.map(b=>{const c=repCost(b);return `<div class="rpl"><span class="ib">${ic(b.type,24)}</span><span class="rt"><b>${NM[b.type]} · nivel ${L(b)}</b><small>${c.diamantino} diamantino</small></span><button ${canPay(c)?'':'disabled'} onclick="wreckRepair(${b.id},1)">Reparar</button></div>`}).join('')}</div>
- <p class="m hint">Tienes ${Math.floor(S.coins.diamantino||0)} diamantino.</p>
- <div class="pmf two"><button class="pri" ${ok?'':'disabled'} onclick="wreckAll()">Reparar todo (${tot.diamantino} diamantino)</button><button onclick="sheetClose()">Cerrar</button></div>`)}
+ <div>${ds.map(b=>{const c=repCost(b);return `<div class="rpl"><span class="ib">${ic(b.type,24)}</span><span class="rt"><b>${NM[b.type]} · nivel ${L(b)}</b><small>${costTxt(c)}</small></span><button ${canPay(c)?'':'disabled'} onclick="wreckRepair(${b.id},1)">Reparar</button></div>`}).join('')}</div>
+ <p class="m hint">Total: ${costTxt(tot)}. Si te falta solar, filar o recursos, se cubre con diamantino.</p>
+ <div class="pmf two"><button class="pri" ${ok?'':'disabled'} onclick="wreckAll()">Reparar todo</button><button onclick="sheetClose()">Cerrar</button></div>`)}
 window.wreckRepair=(id,list)=>{if(repairOne(id)){if(list)repairList();else sheetClose()}else{if(list)repairList();else repairUI(id)}};
 window.wreckAll=()=>{dead().slice().forEach(b=>repairOne(b.id));if(dead().length)repairList();else sheetClose()};
 
@@ -6842,7 +6847,8 @@ setInterval(()=>{try{const g=$('game');if(!S||!g||g.classList.contains('hide'))r
    r.wr=1;const hit=wreckBuildings(r.sev);
    if(hit.length){const by={};hit.forEach(b=>by[b.type]=(by[b.type]||0)+1);
     r.L.push('Edificios destruidos: '+hit.length+' ('+Object.entries(by).map(([k,v])=>v+' '+NM[k]).join(', ')+').');
-    r.L.push('Tócalos para repararlos con diamantino.')}
+    const nw=hit.filter(b=>b.type=='mur').length;if(nw)r.L.push('Los muros amortiguaron el ataque: '+nw+' de los '+hit.length+' daños cayeron sobre ellos.');
+    r.L.push('Tócalos para repararlos con solares, filares y recursos.')}
    else r.L.push('Ningún edificio quedó destruido.');
    save();draw();ivReport()}catch(e){console.error(e)}
   return res}}
@@ -7241,7 +7247,7 @@ close();d.body.appendChild(m);d.body.appendChild(b)})();</script>
   ['¿Cómo consigo la Mochila Alquímica?','Maelis te la ofrece una sola vez cuando tienes el Boticario construido, el Establecimiento en nivel 5, un héroe Alquimista y unos 10 minutos de juego. Sin la mochila no puedes llevar pociones al combate.'],
   ['¿Cómo funcionan las pociones y el héroe Alquimista?','Las pociones (vida, maná y Bombacitadora) se usan como acción de un héroe, en Aventuras y en la Batalla online. El Alquimista se desbloquea al instalarse el Boticario (solo puedes tener uno), es de línea intermedia y tiene un límite de pociones por combate: 2, 3, 4 o 5 según su nivel. Solo él puede combinar dos pociones en una mezcla inestable: usa su turno, el daño depende de las pociones elegidas y quien la lanza recibe una pequeña parte. No se puede conservar indefinidamente.'],
   ['¿Puedo usar suministros y pociones en la Batalla online?','Sí. Eliges tú cuándo usar botiquines, vendajes y pociones durante el duelo, con los mismos límites por turno que en las Aventuras. Tus existencias aparecen en el menú de Batalla.'],
-  ['¿Qué pasa si pierdo una invasión?','Se destruyen edificios según lo que faltó de defensa (siempre al menos uno; el Establecimiento central no se destruye). Quedan en ruinas, dejan de funcionar y liberan a sus trabajadores. Tócalos o usa el botón “Reparar” para arreglarlos con diamantino: cuanto más nivel tienen, más cuesta, y los muros salen más baratos.']];
+  ['¿Qué pasa si pierdo una invasión?','Se destruyen edificios según lo que faltó de defensa (siempre al menos uno; el Establecimiento central no se destruye). Quedan en ruinas, dejan de funcionar y liberan a sus trabajadores. Los muros reciben los golpes primero y amortiguan el ataque. Tócalos o usa el botón “Reparar” para arreglarlos con solares, filares y recursos (y esencia monstruosa en los de nivel 5 o más): cuanto más nivel tienen, más cuesta, y los muros salen mucho más baratos.']];
  var OPTS=[['bug','Reportar un bug','Informa errores o fallos del juego','bug','#f2b84a'],['chat','Sugerencias','Comparte tus ideas con nosotros','sug','#7fb4ff'],['faq','Preguntas frecuentes','Resuelve tus dudas rápidamente','faq','#8fc2ff'],['info','Acerca de CIUDAD','Qué es el juego y cómo se juega','about','#c9b8ff']];
  var bk=null,pn=null,host=null;
  function close(){if(host)host.remove();host=bk=pn=null;d.removeEventListener('keydown',kd)}
@@ -8428,6 +8434,25 @@ const rpr=note('rpr',WRENCH,()=>{
  const o=$('rpb');if(!o)return null;const m=o.textContent.match(/\d+/);
  return{label:'Reparar',text:(m?m[0]:'')+' dañados'}},()=>{try{repairList()}catch(_){}});
 setInterval(()=>{evt();inv();rep();rpr()},350);
+})();
+</script>
+<script id="patch-v9-regalos">
+/* ===== Correo de nivel 5 (120 diamantino) y botón «Reclamar regalo» del administrador (200 diamantino, un solo uso por partida) ===== */
+(function(){
+'use strict';
+setInterval(function(){try{
+ if(typeof S==='undefined'||!S||!S.b||!S.coins||!Array.isArray(S.mail)||!window.MAIL)return;
+ if(E()>=5&&!S.mail5){S.mail5=1;MAIL.send('¡Establecimiento nivel 5!','Tu establecimiento alcanzó el nivel 5. Como recompensa, recibe 120 diamantinos. ¡Gracias por hacer crecer tu ciudad!',{diamantino:120})}
+}catch(e){}},2500);
+setInterval(function(){try{
+ var g=document.getElementById('game'),box=document.getElementById('alerts'),b=document.getElementById('gfb');
+ var show=typeof ADM!=='undefined'&&ADM&&typeof S!=='undefined'&&S&&S.coins&&!S.gift200&&g&&!g.classList.contains('hide');
+ if(!show){if(b)b.remove();return}
+ if(!box){box=document.createElement('div');box.id='alerts';g.appendChild(box)}
+ if(!b){b=document.createElement('button');b.id='gfb';b.type='button';b.textContent='Reclamar regalo';b.style.color='var(--a)';
+  b.onclick=function(){if(!S||S.gift200)return;S.gift200=1;S.coins.diamantino=(S.coins.diamantino||0)+200;try{save();if(typeof coins=='function')coins()}catch(e){}
+   try{notice('Regalo reclamado','Recibiste 200 diamantinos.')}catch(e){}b.remove()};box.appendChild(b)}
+}catch(e){}},900);
 })();
 </script>
 </body></html>
