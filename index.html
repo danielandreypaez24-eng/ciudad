@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.7.1   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.7.2   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -15,8 +15,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.7.1">
-<script id="app-version">window.APP_VERSION="6.7.1";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.7.2">
+<script id="app-version">window.APP_VERSION="6.7.2";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -6770,7 +6770,7 @@ window.__DEM=DEM;
 'use strict';
 const FAR=8640000000000000; /* fecha máxima: «aún no construido» y válida en JSON */
 const RP={cr:2,dia:2,wall:1};
-const repCost=b=>{const l=L(b);if(b.type=='mur')return{solar:15*l,recursos:2*l};const c={solar:40*l,filar:15*l,recursos:5*l};if(l>=5)c.esencia=l-4;return c};
+const repCost=b=>{if(typeof ADM!=='undefined'&&ADM)return{};const l=L(b);if(b.type=='mur')return{solar:15*l,recursos:2*l};const c={solar:40*l,filar:15*l,recursos:5*l};if(l>=5)c.esencia=l-4;return c};
 const canPay=c=>can(c);
 const NMC={solar:['solar','solares'],filar:['filar','filares'],recursos:['recurso','recursos'],esencia:['esencia monstruosa','esencias monstruosas']};
 const costTxt=c=>Object.entries(c).filter(x=>x[1]>0).map(([k,v])=>v+' '+(NMC[k]?NMC[k][v==1?0:1]:k)).join(' · ');
@@ -6812,7 +6812,7 @@ function repairOne(id,quiet){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return
  save();draw();
  try{const el=G[b.y*GW+b.x];const r=el.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,14,'var(--a)');fl('Reparado',el,'var(--a)')}catch(e){}
  return true}
-const rows=b=>`<div class="uc"><div><span class="m">Costo de reparación</span><div class="cost">${chipsCost(repCost(b))}</div></div></div>`;
+const rows=b=>`<div class="uc"><div><span class="m">Costo de reparación</span><div class="cost">${(typeof ADM!=='undefined'&&ADM)?'Gratis (administrador)':chipsCost(repCost(b))}</div></div></div>`;
 function repairUI(id){const b=S.b.find(x=>x.id==id);if(!b||!b.dead)return;const c=repCost(b),ok=canPay(c);
  modal(`<div class="uh"><div class="ib big">${ic(b.type,30)}</div><div class="uhi"><h2>${NM[b.type]}</h2><span class="m" style="color:var(--r)">Destruido · nivel ${L(b)}</span></div></div><!--E-->
  <div class="note warn">Este edificio quedó en ruinas y no funciona hasta que lo repares.</div>
@@ -6822,7 +6822,7 @@ function repairList(){const ds=dead();if(!ds.length){sheetClose();return}
  const tot=ds.reduce((a,b)=>{const c=repCost(b);for(const k in c)a[k]=(a[k]||0)+c[k];return a},{}),ok=canPay(tot);
  modal(`<div class="uh"><div class="ib big">${ic('mur',30)}</div><div class="uhi"><h2>Edificios destruidos</h2><span class="m">${ds.length} en ruinas</span></div></div><!--E-->
  <div>${ds.map(b=>{const c=repCost(b);return `<div class="rpl"><span class="ib">${ic(b.type,24)}</span><span class="rt"><b>${NM[b.type]} · nivel ${L(b)}</b><small>${costTxt(c)}</small></span><button ${canPay(c)?'':'disabled'} onclick="wreckRepair(${b.id},1)">Reparar</button></div>`}).join('')}</div>
- <p class="m hint">Total: ${costTxt(tot)}. Si te falta solar, filar o recursos, se cubre con diamantino.</p>
+ <p class="m hint">Total: ${costTxt(tot)||"gratis"}. Si te falta solar, filar o recursos, se cubre con diamantino.</p>
  <div class="pmf two"><button class="pri" ${ok?'':'disabled'} onclick="wreckAll()">Reparar todo</button><button onclick="sheetClose()">Cerrar</button></div>`)}
 window.wreckRepair=(id,list)=>{if(repairOne(id)){if(list)repairList();else sheetClose()}else{if(list)repairList();else repairUI(id)}};
 window.wreckAll=()=>{dead().slice().forEach(b=>repairOne(b.id));if(dead().length)repairList();else sheetClose()};
