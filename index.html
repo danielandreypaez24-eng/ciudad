@@ -5,18 +5,48 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.7.2   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.8.1   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
     C (tercer número)  = bugs, errores y ajustes.
   Al actualizar: cambia APP_VERSION (abajo, en el script con id app-version) y esta línea. Si sube A, B y C vuelven a 0; si sube B, C vuelve a 0.
 -->
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es"><head>
+<script id="patch-perf-head">
+/* ===== RENDIMIENTO EN CELULAR: se activa solo en móviles/equipos modestos. Para verlo con todos los efectos: añade ?hq=1 a la dirección ===== */
+(function(){try{
+ var q=location.search,mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(('ontouchstart' in window)&&Math.min(screen.width,screen.height)<820);
+ var low=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+ var tv=false;try{if(/[?&]tv=1/.test(q))localStorage.setItem('ciudad-tv','1');if(/[?&]tv=0/.test(q))localStorage.removeItem('ciudad-tv');
+  tv=!/[?&]tv=0/.test(q)&&(localStorage.getItem('ciudad-tv')==='1'||/SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|AFTM|AFTT|AFTS|CrKey|GoogleTV|Android TV|Television|Roku|VIDAA|Viera|Opera TV/i.test(navigator.userAgent))}catch(e){}
+ if(tv){document.documentElement.classList.add('tv');window.__TV=true;mob=false}
+ var on=!/[?&]hq=1/.test(q)&&(tv||mob||low||/[?&]perf=1/.test(q));
+ window.__PERF=on;
+ if(on){
+  document.documentElement.classList.add('perf');
+  /* primera vez en este dispositivo: animaciones apagadas (se pueden volver a encender en Configuración) */
+  if(localStorage.getItem('ciudad-cfg')===null)localStorage.setItem('ciudad-cfg',JSON.stringify({anim:false}));
+  /* los temporizadores rápidos no corren con la pantalla apagada o la pestaña en segundo plano */
+  var _si=window.setInterval;
+  window.setInterval=function(f,t){var a=[].slice.call(arguments,2);
+   if(typeof f!=='function'||(t||0)>=5000)return _si.apply(window,arguments);
+   return _si.apply(window,[function(){if(document.hidden)return;return f.apply(this,a)},t])};
+ }
+}catch(e){}})();
+</script>
+<style id="patch-perf-css">
+html.perf *,html.perf *::before,html.perf *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.perf .rsy,html.perf .mm-rays,html.perf .ru-rays,html.perf .sun,html.perf .lgl,html.perf .lfl{animation:none!important}
+html.perf .smk,html.perf .wsm{display:none!important}
+html.perf .bdl .bpt img,html.perf .bdl .bpt svg{filter:none!important;animation:none!important}
+html.perf .ntc,html.perf .sheet,html.perf .panel{will-change:auto}
+</style>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.7.2">
-<script id="app-version">window.APP_VERSION="6.7.2";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.8.1">
+<script id="app-version">window.APP_VERSION="6.8.1";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -5751,7 +5781,7 @@ function roadsPass(){
  });
 }
 function layers(){try{if(!S||!G)return;hedgesPass();roadsPass()}catch(e){}}
-try{new MutationObserver(layers).observe($('grid'),{childList:true,subtree:true})}catch(e){}
+try{let lq=0;new MutationObserver(()=>{if(lq)return;lq=requestAnimationFrame(()=>{lq=0;layers()})}).observe($('grid'),{childList:true,subtree:true})}catch(e){}
 setInterval(layers,1000);
 
 /* tocar un camino (sin estructura encima) abre su ficha para retirarlo */
@@ -8501,6 +8531,94 @@ window.invSel=k=>{sel=sel==k?null:k;paint()};
 window.inventario=function(){if(typeof S==='undefined'||!S)return;sel=null;
  document.getElementById('ov').innerHTML=`<div class="sheet" onclick="if(event.target==this)sheetClose()"><div class="panel pm" style="margin:auto;max-height:90%"><div class="uh"><div class="ib big">${typeof ics=='function'?ics('bib'):''}</div><div class="uhi"><h2>Inventario</h2><span class="m">10 espacios · ${FIXED.length} fijos · ${FREE} libres</span></div></div><div class="pmb"><div id="invg"></div><div id="invd"></div></div><div class="pmf"><button onclick="sheetClose()">Cerrar</button></div></div></div>`;
  paint()};
+})();
+</script>
+<style id="patch-tv-css">
+.tvf{outline:4px solid #fff!important;outline-offset:3px!important;box-shadow:0 0 0 8px rgba(255,200,60,.95),0 0 24px 10px rgba(255,200,60,.55)!important;border-radius:inherit}
+</style>
+<script id="patch-tv-js">
+/* ===== CONTROL REMOTO / TECLADO (TV): flechas = moverse, OK/Enter = tocar, Atrás/Esc/Retroceso = cerrar.
+   Se activa al pulsar la primera flecha y se apaga al tocar con dedo o ratón. Busca solo lo que se ve y no está tapado. ===== */
+(function(){
+'use strict';
+let on=false,cur=null,last=null;
+const SEL='button,a[href],[onclick],[role=button],[role=tab],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])';
+const isInput=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(e.type||'');
+function vis(el){const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||cs.pointerEvents==='none'||el.disabled||+cs.opacity===0)return null;return r}
+function scroller(el){for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n);if(/(auto|scroll)/.test(o.overflow+o.overflowX+o.overflowY)&&(n.scrollHeight>n.clientHeight+4||n.scrollWidth>n.clientWidth+4))return n}return null}
+function cands(){const W=innerWidth,H=innerHeight,out=[],set=new Set();
+ const sc=cur&&cur.isConnected?scroller(cur):null;
+ document.querySelectorAll('body *').forEach(el=>{
+  if(el.closest('.tv-skip'))return;
+  let ok=el.matches(SEL);
+  if(!ok){const t=el.tagName;if(t==='HTML'||t==='BODY'||t==='SCRIPT'||t==='STYLE'||t==='PATH'||t==='DEFS')return;ok=getComputedStyle(el).cursor==='pointer'}
+  if(!ok)return;const r=vis(el);if(!r)return;
+  const cx=r.left+r.width/2,cy=r.top+r.height/2,inside=cx>=0&&cx<=W&&cy>=0&&cy<=H;
+  if(inside){const t=document.elementFromPoint(cx,cy);if(!t||!(t===el||el.contains(t)||t.contains(el)&&t!==document.body&&t!==document.documentElement&&false))return}
+  else if(!(sc&&sc.contains(el)))return;
+  set.add(el);out.push({el,r,cx,cy})});
+ return out.filter(c=>{for(let n=c.el.parentElement;n;n=n.parentElement)if(set.has(n))return false;return true})}
+function mark(el){if(cur&&cur!==el)cur.classList.remove('tvf');cur=el;if(!el)return;el.classList.add('tvf');try{el.focus({preventScroll:true})}catch(e){}try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+ const r=el.getBoundingClientRect();last={x:r.left+r.width/2,y:r.top+r.height/2}}
+function move(dir){const list=cands();if(!list.length)return false;
+ let from=null;if(cur&&cur.isConnected&&vis(cur)){const r=cur.getBoundingClientRect();from={x:r.left+r.width/2,y:r.top+r.height/2,r}}else if(last)from={x:last.x,y:last.y};
+ if(!from){const W=innerWidth/2,H=innerHeight/2;let b=null,bd=1e12;list.forEach(c=>{const d=Math.hypot(c.cx-W,c.cy-H);if(d<bd){bd=d;b=c}});mark(b.el);return true}
+ let best=null,bs=1e12;
+ list.forEach(c=>{if(c.el===cur)return;const dx=c.cx-from.x,dy=c.cy-from.y;let m,x;
+  if(dir=='R'){m=dx;x=Math.abs(dy)}else if(dir=='L'){m=-dx;x=Math.abs(dy)}else if(dir=='D'){m=dy;x=Math.abs(dx)}else{m=-dy;x=Math.abs(dx)}
+  if(m<=2)return;const sc=m+x*2.2;if(sc<bs){bs=sc;best=c}});
+ if(!best)return false;mark(best.el);return true}
+function press(el){const o={bubbles:true,cancelable:true,view:window};
+ try{el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new MouseEvent('mousedown',o));el.dispatchEvent(new PointerEvent('pointerup',o));el.dispatchEvent(new MouseEvent('mouseup',o))}catch(e){}
+ el.click()}
+const DIR={ArrowRight:'R',ArrowLeft:'L',ArrowDown:'D',ArrowUp:'U'};
+const BACK=e=>e.key==='GoBack'||e.key==='BrowserBack'||e.key==='XF86Back'||e.keyCode===4||e.keyCode===10009||e.keyCode===461||(e.key==='Backspace'&&!isInput(e.target));
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const d=DIR[e.key];
+ if(d){if(isInput(e.target)&&(d=='L'||d=='R'))return;
+  if(move(d)){on=true;e.preventDefault();e.stopPropagation()}return}
+ if(on&&(e.key==='Enter'||e.key==='NumpadEnter'||e.keyCode===23||e.keyCode===13)&&cur&&cur.isConnected&&!isInput(cur)){
+  e.preventDefault();e.stopPropagation();press(cur);
+  setTimeout(()=>{if(cur&&!cur.isConnected){cur=null}},60);return}
+ if(BACK(e)){e.preventDefault();e.stopPropagation();
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true}))}
+},true);
+const off=()=>{if(on){on=false;if(cur)cur.classList.remove('tvf')}};
+addEventListener('pointerdown',e=>{if(e.pointerType!=='')off()},true);
+addEventListener('touchstart',off,{passive:true,capture:true});
+})();
+</script>
+<style id="patch-tv2-css">
+/* ===== MODO TV: diseño de computador, más grande, menú lateral y foco animado ===== */
+html.tv body{font-size:20px;padding:1.2vh 1.4vw;box-sizing:border-box}
+html.tv header{padding:14px 24px!important;gap:8px 22px!important;border-radius:0 0 28px 28px}
+html.tv header .city{font-size:18px!important}
+html.tv #view{margin-left:150px}
+html.tv #bar{margin-left:150px;font-size:18px}
+html.tv #nav{position:fixed;left:1.6vw;top:50%;transform:translateY(-50%);width:118px;display:flex!important;flex-direction:column;gap:12px;padding:14px;border-radius:30px;background:rgba(26,24,54,.8);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(224,180,178,.18);z-index:6}
+html.tv #nav.hide,html.tv #nav button.hide{display:none!important}
+html.tv #nav button{min-height:88px;font-size:13px;width:100%}
+html.tv #nav button svg{width:32px;height:32px}
+html.tv button{font-size:16px;padding:12px 22px;border-radius:14px;transition:scale .14s,box-shadow .14s,background .14s}
+html.tv .sheet .panel[style*="margin:auto"]{width:min(780px,72vw)!important}
+html.tv .sheet .panel.pm{width:min(680px,70vw)!important}
+html.tv .sheet .panel{animation:tvIn .3s cubic-bezier(.2,.9,.3,1.1) backwards}
+@keyframes tvIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+html.tv .tvf{scale:1.07;z-index:30;animation:tvGlow 1.1s ease-in-out infinite alternate!important}
+@keyframes tvGlow{from{box-shadow:0 0 0 6px rgba(255,200,60,.95),0 0 18px 6px rgba(255,200,60,.4)}to{box-shadow:0 0 0 9px rgba(255,200,60,.95),0 0 34px 14px rgba(255,200,60,.65)}}
+#tvhint{position:fixed;right:2vw;bottom:2.4vh;z-index:99;display:flex;gap:18px;padding:12px 22px;border-radius:999px;background:rgba(26,24,54,.92);color:var(--t);font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px var(--l);transition:opacity .5s,transform .5s;pointer-events:none}
+#tvhint.off{opacity:0;transform:translateY(12px)}
+#tvhint b{color:var(--a)}
+</style>
+<script id="patch-tv2-js">
+(function(){
+if(!document.documentElement.classList.contains('tv'))return;
+var m=document.querySelector('meta[name=viewport]');if(m&&innerWidth<1000)m.setAttribute('content','width=1280,initial-scale=1');
+var h=document.createElement('div');h.id='tvhint';h.innerHTML='<span><b>◀ ▲ ▼ ▶</b> moverse</span><span><b>OK</b> elegir</span><span><b>Atrás</b> cerrar</span>';document.body.appendChild(h);
+var t=0;function show(ms){h.classList.remove('off');clearTimeout(t);t=setTimeout(function(){h.classList.add('off')},ms)}
+show(9000);
+document.addEventListener('keydown',function(e){if(/^Arrow/.test(e.key))show(3500)},true);
 })();
 </script>
 </body></html>
