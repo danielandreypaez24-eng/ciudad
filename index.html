@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.9.4   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.10.0   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -46,8 +46,8 @@ html.perf .ntc,html.perf .sheet,html.perf .panel{will-change:auto}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.9.4">
-<script id="app-version">window.APP_VERSION="6.9.4";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.10.0">
+<script id="app-version">window.APP_VERSION="6.10.0";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -2723,6 +2723,7 @@ async function switchTo(k){const pk=MT.cur;MT.cur=k;const tr=k&&MT.meta[k]?MT.me
  if(!k)return;let a;try{a=await getEl(k)}catch(e){a=null}if(MT.cur!==k)return;if(!a){MT.cur=null;return}
  if(a.paused){a.currentTime=0;a.volume=0}MT.lastTry=Date.now();a.play().catch(()=>{});fade(a,MT.MV,tr)}
 function want(){if(!S||$('game').classList.contains('hide'))return null;
+ if($('pvb')&&$('pvb').dataset.fin)return null;
  if($('pvb')){const ks=duelKeys();if(ks.length){if(!MT.dk||!ks.includes(MT.dk))MT.dk=ks[Math.random()*ks.length|0];return MT.dk}}else MT.dk=null;
  const bat=$('ov').querySelector('#hc,#sqM');
  if(bat&&B){const ad=B.adv,lv=ad&&ad.lv,boss=ad&&(ad.boss||(lv&&LVS[lv-1]&&LVS[lv-1].b));
@@ -3958,7 +3959,7 @@ function draw(){const o=ov(),T=(C()&&C().team&&C().team())||[];let h='<div class
  else{h+=`<div class="tabs"><button class="${pt=='atacar'?'on':''}" onclick="pvpMenu('atacar')">Atacar</button><button class="${pt=='amigos'?'on':''}" onclick="pvpMenu('amigos')">Amigos</button></div>`;
   if(pt=='atacar'){h+=(window.rkCard?rkCard():'')+`<div class="subh">Tus cartas</div>`+(T.length?`<div class="pcs">${T.map((x,i)=>card(x,i,'m')).join('')}</div>`:'<p class="m">No tienes héroes equipados. Abre una partida y equipa héroes.</p>');
    {const sp=C().supplies?C().supplies():{v:0,b:0},q=sp.q||{vida:0,bomb:0,mana:0};h+=`<p class="m">Suministros: ${sp.b} botiquín(es) · ${sp.v} vendaje(s). Pociones: ${q.vida} de vida · ${q.mana} de maná · ${q.bomb} Bombacitadora(s). Los eliges tú durante la batalla como acción de un héroe y se gastan al usarlos.</p>`}
-   h+=busy?'<p class="pvl">Buscando un jugador…<br><span class="m">Se unirán automáticamente.</span></p><button onclick="pvpStop()">Cancelar</button>':'<button class="pri" onclick="pvpGo()"'+(T.length?'':' disabled')+'>Buscar rival</button>'}
+   h+=busy?'<p class="pvl">Buscando un jugador…<br><span class="m">Se unirán automáticamente.</span></p><button onclick="pvpStop()">Cancelar</button>':'<button class="pri" onclick="pvpGo()"'+(T.length?'':' disabled')+'>Buscar rival</button> <button onclick="pvpQuick()"'+(T.length?'':' disabled')+'>Partida rápida</button>'}
   else h+=fl.length?fl.map(f=>`<div class="fr">${window.av?'':''}<div class="gr"><b>${esc(f.nombre)}</b><br><span class="m">ID ${esc(f.pid||'—')}</span></div><div class="bt"><button class="sm" onclick="pvpView('${esc(f.uid)}')">Ver</button><button class="sm" onclick="pvpRet('${esc(f.uid)}','${esc(f.nombre)}')">Batalla de amistad</button></div></div>`).join(''):'<p class="m">Aún no tienes amigos. Agrégalos desde tu cuenta.</p>';
   h+=`<div class="nt">${esc(msg)}</div>`}
  o.innerHTML=h+'</div>'}
@@ -3968,6 +3969,7 @@ function viewH(){const v=window.vNorm(vw.vista);if(!v)return `<p class="m">${esc
 window.pvpView=async u=>{msg='';vw={nombre:'…',vista:null};draw();try{const p=await C().viewOf(u);vw=p?{nombre:p.nombre,vista:p.vista}:{nombre:'Jugador',vista:null}}catch(e){vw={nombre:'Jugador',vista:null}}draw()};
 window.pvpGo=async()=>{try{busy=true;const po=document.getElementById('pvpov');if(po)po.remove();window.mmShow(()=>{busy=false;try{C().stopSearch()}catch(e){}pvpMenu('atacar')},()=>{busy=false;try{C().stopSearch()}catch(e){}if(window.startBotDuel&&window.startBotDuel())return;notice('Sin rival','Ahora no hay otros jugadores buscando partida. Inténtalo de nuevo en un momento.');pvpMenu('atacar')});await C().startSearch()}catch(e){busy=false;window.mmHide(true);msg=e.message;draw()}};
 window.pvpStop=()=>{busy=false;C().stopSearch();draw()};
+window.pvpQuick=()=>{if(busy)return;const po=document.getElementById('pvpov');if(po)po.remove();if(!(window.startBotDuel&&window.startBotDuel())){notice('No se pudo empezar','Equipa al menos un héroe e inténtalo de nuevo.');try{pvpMenu('atacar')}catch(e){}}};
 window.pvpRet=async(u,n)=>{try{await C().challenge({uid:u,nombre:n});msg='Reto enviado a '+n+'. Esperando respuesta…'}catch(e){msg=e.message}draw()};
 /* simulación determinista: ambos clientes obtienen el mismo resultado */
 function rng(a){a>>>=0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -4000,8 +4002,8 @@ addEventListener('cloudbattle_auto_desactivado',async e=>{const{r,me}=e.detail,m
  let rkR=null;if(r.tipo!='amistad'&&window.arenaDuel&&!r._rk){r._rk=1;try{rkR=await window.arenaDuel({won:res.w==mine,id:r.id,oppUid:mine=='a'?r.b:r.a,oppName:nm})}catch(er){}}
  document.getElementById('pvl').innerHTML=(res.w==mine?'<b>¡Victoria!</b>':'<b>Derrota</b>')+(rkR?`<br><span class="m">${rkR.gain>0?'+':''}${rkR.gain} pts de Arena · +${rkR.pr} prestigio${rkR.star?(rkR.up?' · ¡subes de rango!':' · ¡nueva estrella!'):''}</span>`:'')+(res.used[mine].v+res.used[mine].b?`<br><span class="m">Gastaste ${res.used[mine].b} botiquín(es) y ${res.used[mine].v} vendaje(s).</span>`:'');
  try{if(S&&S.sup&&!r._spent){r._spent=1;S.sup.botiquin=Math.max(0,(S.sup.botiquin|0)-res.used[mine].b);S.sup.vendaje=Math.max(0,(S.sup.vendaje|0)-res.used[mine].v);save()}}catch(er){}
- const x=document.getElementById('pvx');x.classList.remove('hide');x.onclick=()=>{w.remove();C().endBattle(r.id);if(rkR&&window.arenaFx)setTimeout(()=>arenaFx(rkR),250)};
- setTimeout(()=>{if(w.isConnected){w.remove();C().endBattle(r.id);if(rkR&&window.arenaFx)arenaFx(rkR)}},120000)});
+ const x=document.getElementById('pvx');x.classList.remove('hide');x.onclick=()=>{w.remove();C().endBattle(r.id)};if(rkR&&window.arenaFx)setTimeout(()=>arenaFx(rkR,()=>x.onclick()),900);
+ setTimeout(()=>{if(w.isConnected){w.remove();C().endBattle(r.id)}},120000)});
 addEventListener('cloudchallenge',e=>{const r=e.detail.r;setTimeout(async()=>{if(confirm((r.aN||'Un amigo')+' te reta a una batalla de amistad. ¿Aceptar?')){try{await C().acceptBattle(r.id)}catch(er){alert(er.message)}}else C().declineBattle(r.id)},300)});
 /* desbloqueo al subir el establecimiento a nivel 4 + botón en el menú */
 setInterval(()=>{try{if(!S||S.slot==null||document.getElementById('game').classList.contains('hide'))return;
@@ -4381,6 +4383,18 @@ html{overflow:hidden!important;overscroll-behavior:none}body{overscroll-behavior
 .ru{position:fixed;inset:0;z-index:9500;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--rc) 26%,#0a0816) 0,#07060f 72%);color:#fff;display:flex;align-items:center;justify-content:center;animation:ruin .35s ease-out}
 .ru-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 28%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 48%);mask-image:radial-gradient(circle,#000 0,transparent 48%);animation:mmspin 50s linear infinite}
 .ru-ring{position:absolute;left:50%;top:42%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:3px solid var(--rc);opacity:0;pointer-events:none;animation:ruring 2s ease-out 1s infinite}.ru-ring.r2{animation-delay:1.6s}.ru-ring.r3{animation-delay:2.2s}
+.rkx~.sp{z-index:9600}.rkx{overflow:auto}.rkx .ru-c{width:min(380px,92vw);gap:10px;margin:auto}.rkx-h{margin:0;font-size:30px}
+.rkx-b{height:120px;display:flex;align-items:center;filter:drop-shadow(0 0 20px var(--rc))}.rkx-n{font-size:26px}
+.rkx-b.up{animation:rkxup .7s}.rkx-b.tier{animation:rkxtier 1.2s cubic-bezier(.2,1.5,.4,1)}.rkx-b.down{animation:rkxdown .6s}
+.rkx-bar{position:relative;width:100%;height:18px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.rkx-bar i,.rkx-bar u{position:absolute;left:0;top:0;bottom:0}.rkx-bar u{background:rgba(255,255,255,.28)}.rkx-bar i{background:var(--rc);box-shadow:0 0 14px var(--rc)}.rkx-bar.full{animation:rkxfull .5s}
+.rkx-row{width:100%;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.rkx-g{color:#5fe08a;font-size:20px}.rkx-g.neg{color:#ff7a7a}
+.rkx-msg{min-height:24px;font-weight:700;font-size:18px}.rkx-msg.in{animation:rkxmsg .5s}
+.rkx-x{opacity:0}.rkx-x.in{opacity:.85;transition:opacity .4s}
+.ru.rkx button{animation:none;opacity:0;visibility:hidden}.ru.rkx button.in{opacity:1;visibility:visible;transition:opacity .4s}
+.rkx.flash{animation:rkxflash .8s}
+@keyframes rkxup{40%{transform:scale(1.25)}}@keyframes rkxtier{0%{transform:scale(0) rotate(-180deg)}100%{transform:none}}@keyframes rkxdown{40%{transform:translateY(10px) scale(.85)}}
+@keyframes rkxfull{40%{transform:scale(1.05);filter:brightness(2)}}@keyframes rkxmsg{from{opacity:0;transform:scale(1.6)}}@keyframes rkxflash{15%{filter:brightness(2.4)}}
 .ru-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px;text-align:center}
 .ru-t{letter-spacing:.34em;margin-right:-.34em;font-size:13px;font-weight:700;text-transform:uppercase;color:var(--rc);opacity:0;animation:rufade .5s .2s forwards}
 .ru-b{position:relative;width:110px;height:110px;color:var(--rc);filter:drop-shadow(0 0 22px var(--rc))}.ru-b span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -4482,7 +4496,7 @@ addEventListener('cloudbattle',e=>{const M=mm;if(!M)return;const r=e.detail.r,ri
  setTimeout(()=>{if(mm===M)window.mmHide(false)},1500)});
 /* tutorial al desbloquear Batalla (establecimiento nivel 2) */
 window.pvpTut=()=>{const sl=[['esp','Batalla online','Con el establecimiento en nivel 2 ya puedes enfrentarte a otros jugadores. Tus héroes equipados se enfrentan por turnos a los héroes de otro jugador.'],
- ['her','Cómo se juega','1. Equipa al menos un héroe.\n2. Pulsa «Buscar rival»: el servidor busca a otro jugador que también esté buscando y os une. Si en 30 segundos no aparece nadie, juegas contra un rival de práctica (también da puntos de Arena y prestigio).\n3. Elige tú cada acción de tus héroes, como en una aventura. Los botiquines y vendajes los usas cuando quieras.\n4. Con la Mochila Alquímica del Boticario también puedes usar pociones de vida, de maná y Bombacitadoras. El héroe Alquimista combina dos pociones en una mezcla inestable.'],
+ ['her','Cómo se juega','1. Equipa al menos un héroe.\n2. Pulsa «Buscar rival»: el servidor busca a otro jugador que también esté buscando y os une. Si en 30 segundos no aparece nadie, juegas contra un rival de práctica (también da puntos de Arena y prestigio). Con «Partida rápida» vas directo a un rival de práctica sin esperar.\n3. Elige tú cada acción de tus héroes, como en una aventura. Los botiquines y vendajes los usas cuando quieras.\n4. Con la Mochila Alquímica del Boticario también puedes usar pociones de vida, de maná y Bombacitadoras. El héroe Alquimista combina dos pociones en una mezcla inestable.'],
  ['rk4','Rangos y puntos','Cada duelo suma o resta puntos de Arena y da prestigio de la temporada. Ganas estrellas y subes por 8 rangos, de Aspirante a Valhárico; cada estrella y cada rango te dan diamantino. Las batallas de amistad no suman puntos.']];
  let k=0;const show=()=>{const s=sl[k],ico=s[0]=='esp'?`<svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor">${SI.esp}</svg>`:ic(s[0],46);
   $('ov').innerHTML=`<div class="sheet"><div class="panel ptut"><div class="pt-i">${ico}</div><h2>${s[1]}</h2><p>${s[2].replace(/\n/g,'<br>')}</p>${k==2?`<div class="pt-r">${window.arenaTutRow?arenaTutRow():''}</div>`:''}<div class="pt-d">${sl.map((_,j)=>`<i class="${j==k?'on':''}"></i>`).join('')}</div><div class="pt-b"><button id="ptn" class="pri">${k<2?'Siguiente':'Ver Batalla'}</button><button id="pts">${k<2?'Omitir':'Después'}</button></div></div></div>`;
@@ -4539,7 +4553,7 @@ function push(){const a=ensure();if(!a||!C()||!C().name||!C().arenaPut)return;if
 /* ---------- resultado de un duelo (fórmula centralizada) ---------- */
 window.arenaDuel=async o=>{const a=ensure();if(!a||a.ids.includes(o.id))return null;a.ids.push(o.id);a.ids=a.ids.slice(-40);
  let ol=null;try{const p=o.oppUid=='bot'?null:await Promise.race([C().viewOf(o.oppUid),new Promise(r=>setTimeout(()=>r(null),2500))]);if(p&&p.arena&&Number.isFinite(p.arena.lv))ol=clamp(p.arena.lv|0,0,N-1)}catch(e){}
- const b=levelOf(a),diff=(ol==null?b:ol)-b;let d,pr;
+ const b=levelOf(a),p0=a.p,diff=(ol==null?b:ol)-b;let d,pr;
  if(o.won){d=clamp(Math.round(CFG.win.base+diff*CFG.win.adjPer),CFG.win.base+CFG.win.adjMin,CFG.win.base+CFG.win.adjMax);pr=CFG.pr.win+(diff>=CFG.pr.upsetGap?CFG.pr.upset:0);a.w++;a.sea.w++}
  else{d=-clamp(Math.round(CFG.loss.base-diff*CFG.loss.adjPer),CFG.loss.min,CFG.loss.max);pr=CFG.pr.loss;a.l++;a.sea.l++}
  const fl=o.won||!CFG.protectTier?0:PTS[tStart(LV[b].t)],np=Math.max(fl,a.p+d);d=np-a.p;a.p=np;a.sea.pr+=pr;
@@ -4550,7 +4564,7 @@ window.arenaDuel=async o=>{const a=ensure();if(!a||a.ids.includes(o.id))return n
  if(LV[af].t>LV[b].t)up={from:LV[b],to:LV[af],rw};
  a.h.unshift({id:String(o.id).slice(-6),w:o.won?1:0,o:String(o.oppName||'Rival').slice(0,20),ol,d,pr,t:Date.now()});a.h=a.h.slice(0,CFG.hist);
  try{save();coins()}catch(e){}push();
- return{won:!!o.won,gain:d,pr,star:af>b,up,rw,from:LV[b],now:LV[af],season:a.fx||null}};
+ return{won:!!o.won,p0,p1:a.p,w1:a.w,gain:d,pr,star:af>b,up,rw,from:LV[b],now:LV[af],season:a.fx||null}};
 /* compat: el viejo hook de victoria ya no se usa */
 window.rkWin=()=>null;
 window.RK={LV,PTS,WINS,CFG,levelOf,badge:null};
@@ -4733,8 +4747,41 @@ function seasonFx(){const a=ensure();if(!a||!a.fx||document.querySelector('.ru')
  const c=SCOL[(r.n-1)%6],d=document.createElement('div');d.className='ru';d.style.setProperty('--rc',c);const L=LV[r.lv]||LV[0];
  d.innerHTML=`<div class="ru-rays"></div><div class="ru-ring"></div><div class="ru-ring r2"></div><div class="ru-c"><div class="ru-t">Temporada completada</div><div class="ru-b" style="color:${c}"><span class="new" style="animation-delay:.4s">${sIcon(r.n,104)}</span></div><div class="ru-n"><b style="animation-delay:.9s">Temporada ${pad(r.n)}</b></div><div class="m" style="color:#fff;opacity:.8">${r.pr} prestigio · ${L.name} · ${r.w}V/${r.l}D</div><div class="ru-r" style="animation-delay:1.3s">${ic('cd',16)}+${r.rw} diamantino</div><button style="animation-delay:1.6s">Continuar</button></div>`;
  document.body.appendChild(d);if(!RM)setTimeout(()=>sparks(innerWidth/2,innerHeight*.42,24,'#fff'),900);d.querySelector('button').onclick=()=>{d.remove()}}
-window.arenaFx=res=>{if(!res)return;if(res.won&&!RM)sparks(innerWidth/2,innerHeight*.45,16,'#fff');floatTxt('+'+res.pr+' prestigio',res.now.c);
- if(res.up)rkUp(res);else if(res.star)starFx(res);if(res.season)setTimeout(seasonFx,res.up?4500:1500)};
+window.arenaFx=(res,done)=>{if(!res)return;document.querySelectorAll('.rkx').forEach(x=>x.remove());
+ const sfx=k=>{try{snd(k)}catch(e){}},tone=(f,t,d,v)=>{try{if(SND.on&&SND.vol&&!document.hidden)sndTone(f,t,d,'triangle',v)}catch(e){}};
+ const frac=(p,l)=>l>=N-1?1:clamp((p-PTS[l])/(PTS[l+1]-PTS[l]),0,1),pts=(l,f)=>l>=N-1?res.p1+' pts':Math.round(PTS[l]+f*(PTS[l+1]-PTS[l]))+' / '+PTS[l+1]+' pts';
+ const d=document.createElement('div');d.className='ru rkx';d.setAttribute('role','dialog');d.setAttribute('aria-label','Resultado clasificatorio');
+ d.innerHTML=`<div class="ru-c"><h2 class="rkx-h">${res.won?'Victoria':'Derrota'}</h2><div class="rkx-b"></div><b class="rkx-n"></b><div class="rkx-s sts"></div>
+ <div class="rkx-bar"><u></u><i></i></div><div class="rkx-row"><span class="rkx-p"></span><b class="rkx-g ${res.gain<0?'neg':''}">${res.gain<0?'':'+'}0</b></div>
+ <div class="rkx-msg" aria-live="polite"></div><div class="rkx-x">+${res.pr} prestigio${res.rw?' · +'+res.rw+' diamantino':''}</div><button>Continuar</button></div>`;
+ document.body.appendChild(d);
+ const q=c=>d.querySelector(c),bar=q('.rkx-bar i'),ghost=q('.rkx-bar u'),B=q('.rkx-b'),msg=q('.rkx-msg');
+ let L=res.from.i,f=frac(res.p0,L);
+ const head=nw=>{const l=LV[L];d.style.setProperty('--rc',l.c);B.innerHTML=badge(l.t,112);q('.rkx-n').textContent=l.name;q('.rkx-s').innerHTML=stars(L,nw)};
+ const paint=v=>{bar.style.width=100*v+'%';q('.rkx-p').textContent=pts(L,v)};
+ const pop=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+ const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+ const move=(to,ms)=>new Promise(r=>{const a=f;if(RM||Math.abs(to-a)<.001){f=to;paint(f);return r()}
+  const t0=performance.now();let tick=0;const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-k,3);f=a+(to-a)*e;paint(f);
+   if(++tick%5==0&&k<.85)tone(to>a?420+520*f:200+200*f,0,.07,.06);if(k>=1){clearInterval(iv);r()}},30)});
+ head();paint(f);ghost.style.width=100*f+'%';
+ (async()=>{try{
+  await sleep(700);
+  const g=q('.rkx-g'),t0=performance.now(),count=setInterval(()=>{const k=RM?1:Math.min(1,(performance.now()-t0)/1100),n=Math.round(res.gain*k);g.textContent=(res.gain<0?'':'+')+n+' pts';if(k>=1)clearInterval(count)},40);
+  const end=res.now.i;
+  while(L<end&&d.isConnected){await move(1,900);pop(q('.rkx-bar'),'full');await sleep(350);
+   const was=LV[L].t;L++;const tier=LV[L].t!=was;f=0;ghost.style.width='0';head(1);paint(0);
+   msg.textContent=tier?'¡Nuevo rango: '+LV[L].tn+'!':'¡Subiste de nivel!';pop(msg,'in');pop(B,tier?'tier':'up');
+   if(tier){pop(d,'flash');sfx('fanfarria')}else sfx('aldeano');
+   if(!RM){const r=B.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;sparks(x,y,tier?30:16,'#fff');if(tier){setTimeout(()=>sparks(x,y,22,'#fff'),350)}}
+   await sleep(tier?1800:900)}
+  while(L>end&&d.isConnected){await move(0,700);L--;f=1;head();paint(1);msg.textContent='Bajaste a '+LV[L].name;pop(msg,'in');pop(B,'down');sfx('derrota');await sleep(800)}
+  await move(frac(res.p1,L),1100);
+  if(L<N-1&&res.p1>=PTS[L+1]&&res.w1<WINS[L+1]){const n=WINS[L+1]-res.w1;msg.textContent='Puntos completos: te falta'+(n>1?'n '+n+' victorias':' 1 victoria')+' para subir';pop(msg,'in')}
+  await sleep(500)
+ }catch(e){}
+ q('.rkx-g').textContent=(res.gain<0?'':'+')+res.gain+' pts';q('.rkx-x').classList.add('in');const bt=q('button');bt.classList.add('in');bt.focus();
+ bt.onclick=()=>{d.remove();if(done)done();if(res.season)setTimeout(seasonFx,300)}})()};
 window.arenaTutRow=()=>CFG.tiers.map((t,i)=>`<span style="color:${t[2]}">${badge(i,24)}<em>${t[0]}</em></span>`).join('');
 /* ---------- arranque: botón corazón, migración, mirror público, cambio de temporada ---------- */
 const HEART='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 4.2a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4zM2.5 19.6c0-3.500 2.800-5.800 6.500-5.800s6.500 2.300 6.500 5.800zM16.700 5.300a2.700 2.700 0 1 1 0 5.400a2.700 2.700 0 0 1 0-5.400zM16.800 13.900c2.900.2 4.900 2 4.900 5.700h-4.600c0-2.100-.5-3.900-1.600-5.200z"/></svg>';
@@ -5117,10 +5164,10 @@ function botWire(){const c=window.Cloud;if(!c||c.__botw)return;c.__botw=1;const 
 const BPREF={guerrero:['corte','guardia','haste','g_pv'],escudero:['guardia','heal','e_pv','e_in'],arquero:['corte','psn','a_mk','haste'],mago:['bola','helada','heal','m_fz'],alquimista:['bola','heal','psn','helada']};
 const NK=['Sombra','Lobo','Fenix','Titan','Kiwi','Rayo','Nova','Zorro','Drako','Luna','Atlas','Brujo','Cobra','Halcon','Ikaro','Jaguar','Kraken','Leon','Mistico','Neo'];
 function botName(){const n=pick(typeof HN!=='undefined'?HN:['Alex']),k=pick(NK),d=rnd(1,99),f=[()=>n+d,()=>k+'_'+n,()=>n+'_'+k,()=>k+d,()=>n+k+rnd(1,9),()=>'xX'+k+'Xx',()=>n.toLowerCase()+rnd(2005,2012),()=>k+'.'+n];return pick(f)()}
-function botTeam(mine){const n=Math.max(1,Math.min(3,mine.length)),out=[],cls0=['guerrero','escudero','arquero','mago'],alqOn=typeof CLS!=='undefined'&&CLS.alquimista&&Math.random()<(n>1?.6:.2);
- for(let i=0;i<n;i++){const m=mine[i%mine.length],r0=Math.random(),adv=r0<.1?1.4:(r0<.8?1.4+Math.random()*.1:1.55+Math.random()*.15); /* siempre al menos +40 % */
+function botTeam(mine){const L=Math.max(0,Math.min(6,(typeof S!=='undefined'&&S&&S.botLv)|0)),n=Math.max(1,Math.min(3,mine.length)),out=[],cls0=['guerrero','escudero','arquero','mago'],alqOn=typeof CLS!=='undefined'&&CLS.alquimista&&Math.random()<(n>1?.6:.2);
+ for(let i=0;i<n;i++){const m=mine[i%mine.length],r0=Math.random(),adv0=r0<.1?1.4:(r0<1-(.2+L*.06)?1.4+Math.random()*.1:1.55+Math.random()*.15),adv=adv0+L*.05; /* siempre al menos +40 % */
   let cls=pick(cls0);if(alqOn&&i==n-1)cls='alquimista';
-  const lv=Math.max(0,(m.lv|0)+rnd(0,2)+(adv>1.55?rnd(1,3):0)),pool=(BPREF[cls]||['corte']).filter(id=>SKL[id]),sk=[];
+  const lv=Math.max(0,(m.lv|0)+rnd(0,2)+Math.floor(L/2)+(adv>1.55?rnd(1,3):0)),pool=(BPREF[cls]||['corte']).filter(id=>SKL[id]),sk=[];
   while(pool.length&&sk.length<(lv>=6?4:3)){const id=pool.splice(rnd(0,pool.length-1),1)[0];sk.push(id)}
   if(typeof CSK!=='undefined'&&CSK[cls])CSK[cls].forEach(x=>{if(lv>=x[0]&&SKL[x[1]]&&!sk.includes(x[1]))sk.push(x[1])});
   const atk=Math.max(2,Math.round((m.atk||2)*adv)),mp=Math.max(3,Math.round((m.mp||3)*adv));
@@ -5128,8 +5175,11 @@ function botTeam(mine){const n=Math.max(1,Math.min(3,mine.length)),out=[],cls0=[
  return out}
 function botSup(team){const has=team.some(h=>h.cls=='alquimista'),boti=Math.random()<.9;
  return{v:boti?rnd(2,5):0,b:boti?rnd(1,3):0,q:has?{vida:rnd(2,4),bomb:rnd(1,3),mana:rnd(1,3)}:{vida:0,bomb:0,mana:0}}}
+function botAdapt(won){const mine=R.st.u[R.me],n=mine.length,hp=mine.reduce((a,u)=>a+Math.max(0,u.hp),0),mx=mine.reduce((a,u)=>a+u.mhp,0),lost=1-hp/Math.max(1,mx),quick=R.st.seq<=4*n+4;let L=(S.botLv|0);
+ if(won&&((lost<.35&&quick)||lost<.2))L+=1;else if(!won||lost>.7)L-=1;
+ S.botLv=Math.max(0,Math.min(6,L));try{save()}catch(e){}}
 function botPick(){const st=R.st,B=R.o,Mi=R.me,U=st.u[B],E=st.u[Mi],u=U[st.ai],sp=st.sup[B]||{v:0,b:0,q:{}},q=sp.q||{};
- const al=alive(E).sort((x,y)=>E[x].hp-E[y].hp),tk=al.filter(i=>E[i].tk>0);let t=tk.length?tk[0]:(Math.random()<.2?pick(al):al[0]);
+ const al=alive(E).sort((x,y)=>E[x].hp-E[y].hp),tk=al.filter(i=>E[i].tk>0);let t=tk.length?tk[0]:(Math.random()<Math.max(0,.2-((S.botLv|0)*.04))?pick(al):al[0]);
  const hurt=alive(U).sort((x,y)=>U[x].hp/U[x].mhp-U[y].hp/U[y].mhp)[0],H=U[hurt],hr=H.hp/H.mhp,miss=H.mhp-H.hp;
  const alq=u.cls=='alquimista',lim=alq?(window.alqLimOf?alqLimOf(u.lv):2)-((st.alqN&&st.alqN[B])|0):9;
  const A=(a,o)=>Object.assign({a,t,a2:0,ay:hurt},o||{});
@@ -5189,9 +5239,9 @@ async function play0(ev,before,after){if(!ev||!$$('pvM'))return;const id=(s,i)=>
  }catch(e){}
  finally{document.querySelectorAll('#pvb .pv-tg').forEach(x=>x.classList.remove('pv-tg'));document.querySelectorAll('#pvb .pvan').forEach(x=>x.remove())}}
 /* ---------- fin del duelo ---------- */
-async function finish(){if(!R||R.fin)return;R.fin=1;cdStop();const won=R.st.win==R.me;let rk=null;
+async function finish(){if(!R||R.fin)return;R.fin=1;cdStop();const pv=$$('pvb');if(pv)pv.dataset.fin='1';const won=R.st.win==R.me;let rk=null;if(R.bot){try{botAdapt(won)}catch(e){}}
  try{if(R.tipo!='amistad')rk=await window.arenaDuel({won,id:R.id,oppUid:R.ou,oppName:R.rn})}catch(e){}
- R.res=`<div style="width:100%;text-align:center"><b>${won?'¡Victoria!':'Derrota'}</b>${rk?`<br><span class="m">${rk.gain>0?'+':''}${rk.gain} pts de Arena · +${rk.pr} prestigio${rk.star?(rk.up?' · ¡subes de rango!':' · ¡nueva estrella!'):''}</span>`:''}</div><button class="pri" style="width:100%" onclick="PVB.close()">Continuar</button>`;R.rk=rk;try{banner(won?'VICTORIA':'DERROTA')}catch(e){}upd();if(rk&&window.arenaFx)setTimeout(()=>arenaFx(rk),250)}
+ R.res=`<div style="width:100%;text-align:center"><b>${won?'¡Victoria!':'Derrota'}</b>${rk?`<br><span class="m">${rk.gain>0?'+':''}${rk.gain} pts de Arena · +${rk.pr} prestigio${rk.star?(rk.up?' · ¡subes de rango!':' · ¡nueva estrella!'):''}</span>`:''}</div><button class="pri" style="width:100%" onclick="PVB.close()">Continuar</button>`;R.rk=rk;try{banner(won?'VICTORIA':'DERROTA')}catch(e){}upd();if(rk&&window.arenaFx){const me=R;setTimeout(()=>arenaFx(rk,()=>{if(R===me)close()}),1400)}}
 function close(){if(!R)return;const r=R;cdStop();const sw=$$('pvsw');if(sw)sw.remove();R=null;clearInterval(r.iv);try{r.un&&r.un()}catch(e){}const e=$$('pvb');if(e)e.remove();try{C().endBattle(r.id)}catch(e){}}
 const AQN={qv:'Poción de vida',qm:'Poción de maná',qb:'Bombacitadora',qz:'Mezcla inestable'},AQK={qv:'vida',qm:'mana',qb:'bomb'};
 function aqQ(){const q=(R&&R.st&&R.st.sup&&R.st.sup[R.me]&&R.st.sup[R.me].q)||{};return{vida:q.vida|0,bomb:q.bomb|0,mana:q.mana|0}}
