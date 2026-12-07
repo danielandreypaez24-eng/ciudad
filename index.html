@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.8.1   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.9.0   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -18,10 +18,13 @@
 (function(){try{
  var q=location.search,mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(('ontouchstart' in window)&&Math.min(screen.width,screen.height)<820);
  var low=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
- var tv=false;try{if(/[?&]tv=1/.test(q))localStorage.setItem('ciudad-tv','1');if(/[?&]tv=0/.test(q))localStorage.removeItem('ciudad-tv');
-  tv=!/[?&]tv=0/.test(q)&&(localStorage.getItem('ciudad-tv')==='1'||/SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|AFTM|AFTT|AFTS|CrKey|GoogleTV|Android TV|Television|Roku|VIDAA|Viera|Opera TV/i.test(navigator.userAgent))}catch(e){}
- if(tv){document.documentElement.classList.add('tv');window.__TV=true;mob=false}
- var on=!/[?&]hq=1/.test(q)&&(tv||mob||low||/[?&]perf=1/.test(q));
+ var auto=/SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|AFTM|AFTT|AFTS|CrKey|GoogleTV|Android TV|Television|Roku|VIDAA|Viera|Opera TV/i.test(navigator.userAgent)?'tv':(mob?'phone':'pc'),dev='';
+ try{if(/[?&]tv=1/.test(q))localStorage.setItem('ciudad-dev','tv');if(/[?&]tv=0/.test(q))localStorage.removeItem('ciudad-dev');
+  dev=localStorage.getItem('ciudad-dev')||(localStorage.getItem('ciudad-tv')==='1'?'tv':'')}catch(e){}
+ var fin=dev||auto,tv=fin==='tv';window.__DEV=fin;window.__DEVAUTO=auto;window.__DEVSET=dev;
+ if(tv){document.documentElement.classList.add('tv');window.__TV=true}
+ mob=fin==='phone';
+ var on=!/[?&]hq=1/.test(q)&&(tv||fin==='phone'||(fin==='pc'&&(/[?&]perf=1/.test(q)||(!dev&&low))));
  window.__PERF=on;
  if(on){
   document.documentElement.classList.add('perf');
@@ -45,8 +48,8 @@ html.perf .ntc,html.perf .sheet,html.perf .panel{will-change:auto}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.8.1">
-<script id="app-version">window.APP_VERSION="6.8.1";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.9.0">
+<script id="app-version">window.APP_VERSION="6.9.0";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -3965,7 +3968,7 @@ function viewH(){const v=window.vNorm(vw.vista);if(!v)return `<p class="m">${esc
  const g={};v.b.forEach(b=>g[b[1]+','+b[2]]=b[0]);const gn=(v.est||0)>=GROW_LV?20:15;let c='';for(let y=0;y<gn;y++)for(let x=0;x<gn;x++){const t=g[x+','+y];c+=`<i>${t&&I[t]?ic(t,14):''}</i>`}
  return `<div class="accn">${esc(vw.nombre)}</div><div class="m">${esc(v.city)} · población ${v.pop} · establecimiento nv. ${v.est}</div><div class="mgm" style="--gn:${gn}">${c}</div><div class="subh">Héroes</div>`+(v.h.length?v.h.map(x=>`<div class="fr"><div class="gr"><b>${esc(x[0])}</b> <span class="m">nv ${x[1]} · ATQ ${x[2]} · HP ${x[3]}</span></div></div>`).join(''):'<p class="m">Sin héroes.</p>')+'<p class="m">Solo lectura.</p><button onclick="pvpMenu(\'amigos\')">Volver</button>'}
 window.pvpView=async u=>{msg='';vw={nombre:'…',vista:null};draw();try{const p=await C().viewOf(u);vw=p?{nombre:p.nombre,vista:p.vista}:{nombre:'Jugador',vista:null}}catch(e){vw={nombre:'Jugador',vista:null}}draw()};
-window.pvpGo=async()=>{try{busy=true;const po=document.getElementById('pvpov');if(po)po.remove();window.mmShow(()=>{busy=false;try{C().stopSearch()}catch(e){}pvpMenu('atacar')},()=>{busy=false;try{C().stopSearch()}catch(e){}notice('Sin rival','Ahora no hay otros jugadores buscando partida. Inténtalo de nuevo en un momento.');pvpMenu('atacar')});await C().startSearch()}catch(e){busy=false;window.mmHide(true);msg=e.message;draw()}};
+window.pvpGo=async()=>{try{busy=true;const po=document.getElementById('pvpov');if(po)po.remove();window.mmShow(()=>{busy=false;try{C().stopSearch()}catch(e){}pvpMenu('atacar')},()=>{busy=false;try{C().stopSearch()}catch(e){}if(window.startBotDuel&&window.startBotDuel())return;notice('Sin rival','Ahora no hay otros jugadores buscando partida. Inténtalo de nuevo en un momento.');pvpMenu('atacar')});await C().startSearch()}catch(e){busy=false;window.mmHide(true);msg=e.message;draw()}};
 window.pvpStop=()=>{busy=false;C().stopSearch();draw()};
 window.pvpRet=async(u,n)=>{try{await C().challenge({uid:u,nombre:n});msg='Reto enviado a '+n+'. Esperando respuesta…'}catch(e){msg=e.message}draw()};
 /* simulación determinista: ambos clientes obtienen el mismo resultado */
@@ -4446,7 +4449,7 @@ header .chb.nw{border-color:var(--a);color:var(--a)}
 Object.assign(CIC,{"rk1":"M5.5 2.5h9l4.5 4.5v14.5h-13.5zM8.6 11.75 L16 11.75 L16 10.25 L8.6 10.25zM8.6 15.25 L16 15.25 L16 13.75 L8.6 13.75zM8.6 18.75 L13 18.75 L13 17.25 L8.6 17.25zM13.4 4.6v3.8h3.8z","rk2":"M3 4h18v4.8H3zM3 9.6h18v4.8H3zM3 15.2h18v4.8H3zM5.8 5.45a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9zM18.2 5.45a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9zM5.8 11.05a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9zM18.2 11.05a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9zM5.8 16.65a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9zM18.2 16.65a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9z","rk3":"M12 6.6a5.4 5.4 0 1 0 0 10.8a5.4 5.4 0 1 0 0-10.8zM12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM19.6 13.15 L23 13.15 L23 10.85 L19.6 10.85zM16.56 18.19 L18.97 20.59 L20.59 18.97 L18.19 16.56zM10.85 19.6 L10.85 23 L13.15 23 L13.15 19.6zM5.81 16.56 L3.41 18.97 L5.03 20.59 L7.44 18.19zM4.4 10.85 L1 10.85 L1 13.15 L4.4 13.15zM7.44 5.81 L5.03 3.41 L3.41 5.03 L5.81 7.44zM13.15 4.4 L13.15 1 L10.85 1 L10.85 4.4zM18.19 7.44 L20.59 5.03 L18.97 3.41 L16.56 5.81z","rk4":"M12 1.8l8.6 3v7c0 5-3.6 8.6-8.6 10.4C7 20.4 3.4 16.8 3.4 11.8v-7zM12 6 L15.9 7.9 L17.8 11.8 L15.9 15.7 L12 17.6 L8.1 15.7 L6.2 11.8 L8.1 7.9z"});
 const TN=['Papel','Madera','Solarios','Matelius'],TC=['#d8d0bd','#c08a52','#f2c14e','#7fd6f0'];
 /* PV: win = puntos por victoria; el coste de cada rango sube: base + step*n  ·  max = segundos máx. de búsqueda */
-const PV={win:25,base:60,step:20,max:90};
+const PV={win:25,base:60,step:20,max:30};
 const cum=[0];for(let i=0;i<19;i++)cum.push(cum[i]+PV.base+PV.step*i);
 const rankOf=p=>{p=Math.max(0,p|0);let i=0;while(i<19&&p>=cum[i+1])i++;return{i,t:(i/5)|0,s:i%5+1,name:TN[(i/5)|0]+' '+(i%5+1),lo:cum[i],hi:i<19?cum[i+1]:null}};
 const rwOf=i=>i%5==0?3:1; /* diamantino al llegar al rango i */
@@ -5046,46 +5049,46 @@ function skipCC(ns,ln,ev){ev.sk=ev.sk||[];let g=0;
   else{const ot=side=='a'?'b':'a';ns.bt=ns.bt||{a:0,b:0};ns.bt[side]=0;ns.turn=ot;aqTick(ns,side,ln,ev);upkeep(ns.u[ot]);ns.ai=ord(ns.u[ot])[0]||0;ln.push(`— Turno de ${ot==R.me?'tu equipo':R.rn} —`)}}}
 function hit(t,d){if(t.eva>0){t.eva--;return 0}if(t.g>0){d=Math.max(1,d-t.g);t.g=0}if(t.mk>0&&d>0){d++;t.mk--}return Math.max(1,d)}
 function upkeep(list){list.forEach(u=>{if(u.hp<=0)return;if(u.pz>0){u.hp=Math.max(1,u.hp-1);u.pz--}if(u.bn>0){u.hp=Math.max(1,u.hp-1);u.bn--}if(u.rg>0){u.hp=Math.min(u.mhp,u.hp+1);u.rg--}if(u.tk>0)u.tk--;u.mp=Math.min(u.mmp,u.mp+1);u.st=Math.min(u.mst|0,(u.st|0)+1);for(const k in u.cd)u.cd[k]=Math.max(0,u.cd[k]-1)})}
-async function act(a,fr){const st=R.st;if(R.cd||R.busy||st.win||st.turn!=R.me)return;const ns=clone(st),U=ns.u[R.me],E=ns.u[R.o],u=U[ns.ai];if(!u||u.hp<=0)return;
+async function act(a,fr,X){const st=R.st;const ME=X?R.o:R.me,OT=X?R.me:R.o,RT=X?X.t:R.t,RA=X?X.a:R.a;if((!X&&(R.cd||R.busy))||st.win||st.turn!=ME)return;const ns=clone(st),U=ns.u[ME],E=ns.u[OT],u=U[ns.ai];if(!u||u.hp<=0)return;
  const k=typeof SKL!=='undefined'?effSk(a,u):null,kind=k?k.k:null,needT=a=='atk'||a=='gp'||a=='qb'||a=='qz'||['dmg','mag','slow','psn','mark','bind','freeze','petr'].includes(kind);
- let j=R.t;const tk=alive(E).filter(i=>E[i].tk>0);if(tk.length&&!tk.includes(j))j=tk[0];if(needT&&(!E[j]||E[j].hp<=0))return;
+ let j=RT;const tk=alive(E).filter(i=>E[i].tk>0);if(tk.length&&!tk.includes(j))j=tk[0];if(needT&&(!E[j]||E[j].hp<=0))return;
  if(k&&(!u.sk.includes(a)||(u.cd[a]|0)>0))return;if(a=='gp'&&(!u.gp||(u.cd.gp|0)>0))return;
  if(kind=='phx'&&(u.px||u.pu)){notice('Sin efecto','El Último resplandor ya está activo o ya se usó en este duelo.');return}
  const cost=(a=='gp'||k)?cst(a,u):null;if(cost&&(u[cost.r]|0)<cost.v)return;
- let ally=U[R.a]&&U[R.a].hp>0?R.a:alive(U).sort((x,y)=>U[x].hp/U[x].mhp-U[y].hp/U[y].mhp)[0];
- if((a=='sb'||a=='sv')){const al=U[ally];if(!ns.sup[R.me][a=='sb'?'b':'v']||!al||al.mhp-al.hp<=0){notice('Sin efecto','Ese aliado ya tiene la vida completa.');return}
-  if(a=='sb'&&((ns.bt&&ns.bt[R.me])|0)>=2){notice('Límite del turno','Solo puedes usar 2 botiquines por turno.');return}
-  if(a=='sv'&&((ns.vs&&ns.vs[R.me])|0)>=5){notice('Ataca primero','Ya usaste 5 vendajes seguidos: ataca antes de usar otro.');return}}
- if(a=='qv'||a=='qm'||a=='qb'){const key=a=='qv'?'vida':a=='qm'?'mana':'bomb',q=(ns.sup[R.me].q=ns.sup[R.me].q||{vida:0,bomb:0,mana:0});if((q[key]|0)<1){notice('Sin objetos','Ya no te quedan de esos objetos.');return}if(a!='qb'){const al=U[ally];if(!al||al.hp<=0||(a=='qv'?al.mhp-al.hp<=0:al.mp>=al.mmp)){notice('Sin efecto',a=='qv'?'Ese aliado ya tiene la vida completa.':'Ese aliado ya tiene el maná completo.');return}}}
+ let ally=U[RA]&&U[RA].hp>0?RA:alive(U).sort((x,y)=>U[x].hp/U[x].mhp-U[y].hp/U[y].mhp)[0];
+ if((a=='sb'||a=='sv')){const al=U[ally];if(!ns.sup[ME][a=='sb'?'b':'v']||!al||al.mhp-al.hp<=0){notice('Sin efecto','Ese aliado ya tiene la vida completa.');return}
+  if(a=='sb'&&((ns.bt&&ns.bt[ME])|0)>=2){notice('Límite del turno','Solo puedes usar 2 botiquines por turno.');return}
+  if(a=='sv'&&((ns.vs&&ns.vs[ME])|0)>=5){notice('Ataca primero','Ya usaste 5 vendajes seguidos: ataca antes de usar otro.');return}}
+ if(a=='qv'||a=='qm'||a=='qb'){const key=a=='qv'?'vida':a=='qm'?'mana':'bomb',q=(ns.sup[ME].q=ns.sup[ME].q||{vida:0,bomb:0,mana:0});if((q[key]|0)<1){notice('Sin objetos','Ya no te quedan de esos objetos.');return}if(a!='qb'){const al=U[ally];if(!al||al.hp<=0||(a=='qv'?al.mhp-al.hp<=0:al.mp>=al.mmp)){notice('Sin efecto',a=='qv'?'Ese aliado ya tiene la vida completa.':'Ese aliado ya tiene el maná completo.');return}}}
  let cmbm=null;
- if(a=='qc'){const m=(R.cmb||[]).slice(),need={};R.cmb=null;const P=window.ALQ_CFG&&window.ALQ_CFG.pct;if(u.cls!='alquimista'||m.length!=2||!P||P[m[0]]==null||P[m[1]]==null)return;ns.prep=ns.prep||{a:null,b:null};
-  if(ns.prep[R.me]){notice('Mezcla activa','Ya tienes una mezcla inestable activa.');return}
-  const q=(ns.sup[R.me].q=ns.sup[R.me].q||{vida:0,bomb:0,mana:0});m.forEach(k=>need[k]=(need[k]|0)+1);if(Object.keys(need).some(k=>(q[k]|0)<need[k])){notice('Sin objetos','No tienes esas dos pociones.');return}cmbm=m}
- if(a=='qz'&&!(ns.prep&&ns.prep[R.me])){notice('Sin mezcla','No hay ninguna mezcla inestable activa.');return}
- if((a=='qv'||a=='qm'||a=='qb'||a=='qc')&&u.cls=='alquimista'){const L=window.alqLimOf(u.lv),N=((ns.alqN&&ns.alqN[R.me])|0);if(N>=L){notice('Límite de pociones','El alquimista ya usó sus '+L+' pociones de este combate.');return}}
+ if(a=='qc'){const m=((X?X.cmb:R.cmb)||[]).slice(),need={};if(!X)R.cmb=null;const P=window.ALQ_CFG&&window.ALQ_CFG.pct;if(u.cls!='alquimista'||m.length!=2||!P||P[m[0]]==null||P[m[1]]==null)return;ns.prep=ns.prep||{a:null,b:null};
+  if(ns.prep[ME]){notice('Mezcla activa','Ya tienes una mezcla inestable activa.');return}
+  const q=(ns.sup[ME].q=ns.sup[ME].q||{vida:0,bomb:0,mana:0});m.forEach(k=>need[k]=(need[k]|0)+1);if(Object.keys(need).some(k=>(q[k]|0)<need[k])){notice('Sin objetos','No tienes esas dos pociones.');return}cmbm=m}
+ if(a=='qz'&&!(ns.prep&&ns.prep[ME])){notice('Sin mezcla','No hay ninguna mezcla inestable activa.');return}
+ if((a=='qv'||a=='qm'||a=='qb'||a=='qc')&&u.cls=='alquimista'){const L=window.alqLimOf(u.lv),N=((ns.alqN&&ns.alqN[ME])|0);if(N>=L){notice('Límite de pociones','El alquimista ya usó sus '+L+' pociones de este combate.');return}}
  let free=fr?1:0,ln=[];
  /* la primera línea enemiga protege a la retaguardia de los ataques cuerpo a cuerpo */
  const physHit=a=='atk'||a=='gp'||(k&&isPhys(a)&&['dmg','slow','psn'].includes(kind));
  if(needT&&physHit&&melee(u)&&!tk.length&&!front(E[j])){const f=alive(E).find(i=>front(E[i]));if(f!=null){ln.push(`${u.n} no alcanza a ${E[j].n}: la primera línea enemiga lo protege.`);j=f}}
  let icd=0;if(a!='qb'&&a!='qz'&&(needT&&['dmg','mag','slow','psn','bind','freeze','petr'].includes(kind||'dmg')||a=='atk'||a=='gp')){if(E[j]&&!front(E[j])){const c=alive(E).find(i=>i!=j&&E[i].ic>0);if(c!=null){icd=1;E[c].ic--;ln.push(`${E[c].n} intercepta el golpe dirigido a ${E[j].n} (-1 de daño).`);j=c}}}
- R.busy=true;upd();const ev={s:R.me,i:ns.ai,o:R.o,j:needT?j:null,d:0,x:''},t=E[j];
+ R.busy=true;upd();const ev={s:ME,i:ns.ai,o:OT,j:needT?j:null,d:0,x:''},t=E[j];
  if(cost)u[cost.r]=(u[cost.r]|0)-cost.v;
- if(a=='atk'||a=='gp'){ns.vs=ns.vs||{a:0,b:0};ns.vs[R.me]=0;let d=u.atk;if(a=='gp'){d=(u.gp&&u.gp.d)||u.atk+1;u.cd.gp=2;if(u.cls=='guerrero')d++}if(u.cls=='arquero'&&Math.random()<.2){d++;ln.push('¡Disparo certero!')}if(u.slw>0){d=Math.max(1,d-1);u.slw--;ln.push(`${u.n} ataca con menos fuerza (lento).`)}d=Math.max(1,d-icd);const x=hit(t,d);lose(t,x,ln);ev.d=x;if(!x)ev.x='Esquiva';ln.push(x?`${u.n} ataca a ${t.n}: -${x} HP.`:`${t.n} esquiva el ataque de ${u.n}.`)}
+ if(a=='atk'||a=='gp'){ns.vs=ns.vs||{a:0,b:0};ns.vs[ME]=0;let d=u.atk;if(a=='gp'){d=(u.gp&&u.gp.d)||u.atk+1;u.cd.gp=2;if(u.cls=='guerrero')d++}if(u.cls=='arquero'&&Math.random()<.2){d++;ln.push('¡Disparo certero!')}if(u.slw>0){d=Math.max(1,d-1);u.slw--;ln.push(`${u.n} ataca con menos fuerza (lento).`)}d=Math.max(1,d-icd);const x=hit(t,d);lose(t,x,ln);ev.d=x;if(!x)ev.x='Esquiva';ln.push(x?`${u.n} ataca a ${t.n}: -${x} HP.`:`${t.n} esquiva el ataque de ${u.n}.`)}
  else if(a=='def'){u.g=Math.max(u.g,1);u.mp=Math.min(u.mmp,u.mp+1);ev.x='Guardia';ln.push(`${u.n} se defiende (reduce 1 el próximo golpe y recupera 1 de maná).`)}
- else if(a=='qv'||a=='qm'||a=='qb'){const key=a=='qv'?'vida':a=='qm'?'mana':'bomb';ns.sup[R.me].q[key]--;ev.q=key;if(u.cls=='alquimista'){ns.alqN=ns.alqN||{a:0,b:0};ns.alqN[R.me]++}
+ else if(a=='qv'||a=='qm'||a=='qb'){const key=a=='qv'?'vida':a=='qm'?'mana':'bomb';ns.sup[ME].q[key]--;ev.q=key;if(u.cls=='alquimista'){ns.alqN=ns.alqN||{a:0,b:0};ns.alqN[ME]++}
   if(a=='qb'){lose(t,10,ln);ev.d=10;ln.push(`${u.n} lanza una Bombacitadora a ${t.n}: -10 HP.`)}
-  else{const al=U[ally];ev.j=ally;ev.o=R.me;if(a=='qv'){const g=Math.min(Math.max(1,Math.round(al.mhp*.03)),al.mhp-al.hp);al.hp+=g;ev.hl=[{0:ally,1:g}];ev.sup='qv';ev.n=g;ev.x='+'+g;ln.push(`${u.n} usa una Poción de vida sobre ${al.n}: +${g} HP.`)}else{const g=Math.min(2,al.mmp-al.mp);al.mp+=g;ev.n=g;ev.x='+'+g;ln.push(`${u.n} usa una Poción de maná sobre ${al.n}: +${g} de maná.`)}}
-  try{if(S&&S.bot&&S.bot.inv){S.bot.inv[key]=Math.max(0,(S.bot.inv[key]|0)-1);save()}}catch(e){}}
- else if(a=='qc'){const q=ns.sup[R.me].q,N=window.ALQ_NAME;cmbm.forEach(k=>{q[k]=(q[k]|0)-1});ns.alqN=ns.alqN||{a:0,b:0};ns.alqN[R.me]++;const pct=window.alqMixPct(cmbm[0],cmbm[1]);ns.prep[R.me]={pct,left:window.ALQ_CFG.mixTurns+1,who:ns.ai,n:cmbm.slice()};ev.q='mix';ev.m=cmbm.slice();ev.n=pct;ev.x='Mezcla inestable';
+  else{const al=U[ally];ev.j=ally;ev.o=ME;if(a=='qv'){const g=Math.min(Math.max(1,Math.round(al.mhp*.03)),al.mhp-al.hp);al.hp+=g;ev.hl=[{0:ally,1:g}];ev.sup='qv';ev.n=g;ev.x='+'+g;ln.push(`${u.n} usa una Poción de vida sobre ${al.n}: +${g} HP.`)}else{const g=Math.min(2,al.mmp-al.mp);al.mp+=g;ev.n=g;ev.x='+'+g;ln.push(`${u.n} usa una Poción de maná sobre ${al.n}: +${g} de maná.`)}}
+  try{if(!X&&S&&S.bot&&S.bot.inv){S.bot.inv[key]=Math.max(0,(S.bot.inv[key]|0)-1);save()}}catch(e){}}
+ else if(a=='qc'){const q=ns.sup[ME].q,N=window.ALQ_NAME;cmbm.forEach(k=>{q[k]=(q[k]|0)-1});ns.alqN=ns.alqN||{a:0,b:0};ns.alqN[ME]++;const pct=window.alqMixPct(cmbm[0],cmbm[1]);ns.prep[ME]={pct,left:window.ALQ_CFG.mixTurns+1,who:ns.ai,n:cmbm.slice()};ev.q='mix';ev.m=cmbm.slice();ev.n=pct;ev.x='Mezcla inestable';
   ln.push(`${u.n} combina ${N[cmbm[0]]} y ${N[cmbm[1]]}: ¡mezcla inestable de ${Math.max(1,Math.round(pct))} de daño!`);
-  try{if(S&&S.bot&&S.bot.inv){cmbm.forEach(k=>{S.bot.inv[k]=Math.max(0,(S.bot.inv[k]|0)-1)});save()}}catch(e){}}
- else if(a=='qz'){const pp=ns.prep[R.me],d0=window.alqDmgOf(pp.pct,t);ns.prep[R.me]=null;ev.q='zap';lose(t,d0,ln);ev.d=d0;ln.push(`${u.n} lanza la mezcla inestable a ${t.n}: -${d0} HP.`);
+  try{if(!X&&S&&S.bot&&S.bot.inv){cmbm.forEach(k=>{S.bot.inv[k]=Math.max(0,(S.bot.inv[k]|0)-1)});save()}}catch(e){}}
+ else if(a=='qz'){const pp=ns.prep[ME],d0=window.alqDmgOf(pp.pct,t);ns.prep[ME]=null;ev.q='zap';lose(t,d0,ln);ev.d=d0;ln.push(`${u.n} lanza la mezcla inestable a ${t.n}: -${d0} HP.`);
   const sp=window.ALQ_CFG.selfPct;if(sp>0){const sd=Math.max(1,Math.round(d0*sp/100));lose(u,sd,ln);ln.push(`${u.n} sufre ${sd} de daño por la mezcla.`)}}
- else if(a=='sb'||a=='sv'){const al=U[ally],g=Math.min(HEAL[a=='sb'?'b':'v'],al.mhp-al.hp);al.hp+=g;ns.sup[R.me][a=='sb'?'b':'v']--;ns.bt=ns.bt||{a:0,b:0};ns.vs=ns.vs||{a:0,b:0};if(a=='sb')ns.bt[R.me]++;else ns.vs[R.me]++;ev.x='+'+g;ev.j=ally;ev.o=R.me;ev.hl=[{0:ally,1:g}];ev.sup=a;ln.push(`${u.n} usa ${a=='sb'?'un botiquín':'un vendaje'} sobre ${al.n}: +${g} HP.`);try{if(S&&S.sup){const f=a=='sb'?'botiquin':'vendaje';S.sup[f]=Math.max(0,(S.sup[f]|0)-1);save()}}catch(e){}}
+ else if(a=='sb'||a=='sv'){const al=U[ally],g=Math.min(HEAL[a=='sb'?'b':'v'],al.mhp-al.hp);al.hp+=g;ns.sup[ME][a=='sb'?'b':'v']--;ns.bt=ns.bt||{a:0,b:0};ns.vs=ns.vs||{a:0,b:0};if(a=='sb')ns.bt[ME]++;else ns.vs[ME]++;ev.x='+'+g;ev.j=ally;ev.o=ME;ev.hl=[{0:ally,1:g}];ev.sup=a;ln.push(`${u.n} usa ${a=='sb'?'un botiquín':'un vendaje'} sobre ${al.n}: +${g} HP.`);try{if(!X&&S&&S.sup){const f=a=='sb'?'botiquin':'vendaje';S.sup[f]=Math.max(0,(S.sup[f]|0)-1);save()}}catch(e){}}
  else{u.cd[a]=k.cd||0;ev.k=a;ln.push(`${u.n} usa ${k.n}.`);
   if(['dmg','mag','slow','psn'].includes(kind)){let vv=k.v;if(u.ec>0&&['mag','slow','psn'].includes(kind)){vv=Math.max(vv+1,Math.round(vv*1.5));u.ec=0;ln.push('¡Resonancia! La habilidad hace +50 %.')}vv=Math.max(1,vv-icd);const d=Math.max(1,hit(t,vv)||1);lose(t,d,ln);if(kind=='slow')t.slw=2;if(kind=='psn'){t.pz=3;t.hp=Math.max(1,t.hp)}if(a=='bola'&&t.hp>0){t.bn=2;ln.push(`${t.n} arde: -1 HP durante 2 turnos.`)}ev.d=d;ln.push(`${t.n} recibe ${d} de daño.`)}
   else if(kind=='guard'){u.g=Math.max(u.g,k.v);ev.x='Guardia '+k.v}
-  else if(kind=='heal'){const al=U[ally],g=Math.min(k.v,al.mhp-al.hp);al.hp+=g;ev.x='+'+g;ev.j=ally;ev.o=R.me;ev.hl=[{0:ally,1:g}];ln.push(`${al.n} recupera ${g} HP.`)}
+  else if(kind=='heal'){const al=U[ally],g=Math.min(k.v,al.mhp-al.hp);al.hp+=g;ev.x='+'+g;ev.j=ally;ev.o=ME;ev.hl=[{0:ally,1:g}];ln.push(`${al.n} recupera ${g} HP.`)}
   else if(kind=='gheal'){ev.hl=[];alive(U).forEach(i=>{const g0=Math.min(k.v,U[i].mhp-U[i].hp);U[i].hp+=g0;if(g0>0)ev.hl.push({0:i,1:g0})});ev.x='+'+k.v;ln.push('La curación grupal alcanza a todo el grupo.')}
   else if(kind=='taunt'){u.tk=k.v;ev.x='¡Provoca!';ln.push(`${u.n} provoca a los rivales durante ${k.v} turnos.`)}
   else if(kind=='mark'){t.mk=k.v;ev.x='Marca';ln.push(`${t.n} queda marcado.`)}
@@ -5099,14 +5102,61 @@ async function act(a,fr){const st=R.st;if(R.cd||R.busy||st.win||st.turn!=R.me)re
   else if(kind=='haste'){u.mp=Math.min(u.mmp,u.mp+k.v);free=1;ln.push(`${u.n} recupera maná y puede actuar de nuevo.`)}}
  if(t&&t.hp<=0&&needT)ln.push(`${t.n} cae.`);
  /* siguiente héroe (por velocidad), o pasa el turno al rival */
- if(!alive(E).length){ns.win=R.me}
- else if(!free){const o=ord(U),p=o.indexOf(ns.ai),nx=p>=0?o[p+1]:undefined;if(nx!=null)ns.ai=nx;else{ns.bt=ns.bt||{a:0,b:0};ns.bt[R.me]=0;ns.turn=R.o;aqTick(ns,R.me,ln,ev);upkeep(E);ns.ai=ord(E)[0]||0;ln.push(`— Turno de ${R.rn} —`)}}
+ if(!alive(E).length){ns.win=ME}
+ else if(!free){const o=ord(U),p=o.indexOf(ns.ai),nx=p>=0?o[p+1]:undefined;if(nx!=null)ns.ai=nx;else{ns.bt=ns.bt||{a:0,b:0};ns.bt[ME]=0;ns.turn=OT;aqTick(ns,ME,ln,ev);upkeep(E);ns.ai=ord(E)[0]||0;ln.push(`— Turno de ${X?(C().name||'Tú'):R.rn} —`)}}
  if(!ns.win&&!free){try{skipCC(ns,ln,ev)}catch(e){console.error(e)}}
  ns.log=ns.log.concat(ln).slice(-30);ns.seq=st.seq+1;ns.ev=ev;
  await play(ev,R.st,ns);R.st=ns;R.last=Math.max(R.last|0,ns.seq);upd();
  {let er=null;for(let i=0;i<3;i++){try{await C().battleSet(R.id,{bs:clone(ns),estado:ns.win?'fin':'activa',t:Date.now()});er=null;break}catch(e){er=e;await tick(700)}}
   if(er)notice('Sin conexión','No se pudo enviar tu jugada: '+(er.message||'error'))}
  R.busy=false;R.seqAt=Date.now();upd();if(ns.win)finish()}
+/* ===== RIVAL BOT (temporal): si nadie aparece tras 30 s de búsqueda, juegas contra un bot de poder parecido. No da puntos de Arena. ===== */
+const BD={},isBt=id=>typeof id==='string'&&id.indexOf('bot_')==0,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function botWire(){const c=window.Cloud;if(!c||c.__botw)return;c.__botw=1;const bw=c.battleWatch,bs=c.battleSet,eb=c.endBattle;
+ c.battleWatch=(id,cb)=>{if(isBt(id)){const h=BD[id];if(h)h.cb=cb;return()=>{if(h)h.cb=null}}return bw(id,cb)};
+ c.battleSet=async(id,p)=>{if(isBt(id)){const h=BD[id];if(!h)return;Object.assign(h.doc,p);if(h.cb)h.cb({id,...h.doc});return}return bs(id,p)};
+ c.endBattle=async id=>{if(isBt(id)){delete BD[id];return}return eb(id)}}
+const BPREF={guerrero:['corte','guardia','haste','g_pv'],escudero:['guardia','heal','e_pv','e_in'],arquero:['corte','psn','a_mk','haste'],mago:['bola','helada','heal','m_fz'],alquimista:['bola','heal','psn','helada']};
+function botTeam(mine){const n=Math.max(1,Math.min(3,mine.length)),out=[],cls0=['guerrero','escudero','arquero','mago'];
+ for(let i=0;i<n;i++){const m=mine[i%mine.length],strong=Math.random()<.15,rf=(strong?1.25+Math.random()*.25:.9+Math.random()*.2);
+  let cls=pick(cls0);if(n>1&&i==n-1&&Math.random()<.4&&typeof CLS!=='undefined'&&CLS.alquimista)cls='alquimista';
+  const lv=Math.max(0,(m.lv|0)+rnd(-1,1)+(strong?rnd(2,4):0)),pool=(BPREF[cls]||['corte']).filter(id=>SKL[id]),sk=[];
+  while(pool.length&&sk.length<(lv>=6?3:2)){const id=pool.splice(rnd(0,pool.length-1),1)[0];sk.push(id)}
+  if(typeof CSK!=='undefined'&&CSK[cls])CSK[cls].forEach(x=>{if(lv>=x[0]&&SKL[x[1]]&&!sk.includes(x[1]))sk.push(x[1])});
+  const mp=Math.max(2,Math.round((m.mp||3)*rf));
+  out.push({n:(typeof HN!=='undefined'?pick(HN):'Bot'+i),atk:Math.max(1,Math.round((m.atk||2)*rf)),hp:Math.max(4,Math.round((m.hp||6)*rf)),lv,col:'',cls,mp,sk,gp:null})}
+ return out}
+function botSup(team){const has=team.some(h=>h.cls=='alquimista'),boti=Math.random()<.75;
+ return{v:boti?rnd(1,4):0,b:boti?rnd(0,2):0,q:has?{vida:rnd(1,3),bomb:rnd(0,2),mana:rnd(0,2)}:{vida:0,bomb:0,mana:0}}}
+function botPick(){const st=R.st,B=R.o,Mi=R.me,U=st.u[B],E=st.u[Mi],u=U[st.ai],sp=st.sup[B]||{v:0,b:0,q:{}},q=sp.q||{};
+ const al=alive(E).sort((x,y)=>E[x].hp-E[y].hp),tk=al.filter(i=>E[i].tk>0);let t=tk.length?tk[0]:(Math.random()<.2?pick(al):al[0]);
+ const hurt=alive(U).sort((x,y)=>U[x].hp/U[x].mhp-U[y].hp/U[y].mhp)[0],H=U[hurt],hr=H.hp/H.mhp,miss=H.mhp-H.hp;
+ const alq=u.cls=='alquimista',lim=alq?(window.alqLimOf?alqLimOf(u.lv):2)-((st.alqN&&st.alqN[B])|0):9;
+ const A=(a,o)=>Object.assign({a,t,a2:0,ay:hurt},o||{});
+ if(st.prep&&st.prep[B])return A('qz',{t:al[al.length-1]==null?t:(Math.random()<.5?al[0]:al[al.length-1])});
+ if(hr<.45){if(sp.b>0&&((st.bt&&st.bt[B])|0)<2&&miss>=6)return A('sb');if(sp.v>0&&((st.vs&&st.vs[B])|0)<5&&miss>=2)return A('sv');if((q.vida|0)>0&&lim>0&&miss>=2)return A('qv')}
+ if(alq&&lim>0){const need=alive(U).find(i=>U[i].mmp>=2&&U[i].mp<=0);if(need!=null&&(q.mana|0)>0)return A('qm',{ay:need});
+  if((q.bomb|0)>0&&Math.random()<.5)return A('qb',{t:al[0]});
+  const P=window.ALQ_CFG&&window.ALQ_CFG.pct;if(P&&lim>=2&&!(st.prep&&st.prep[B])&&Math.random()<.4){const ks=['vida','bomb','mana'].filter(k=>(q[k]|0)>0&&P[k]!=null).sort((x,y)=>(q[y]|0)-(q[x]|0));
+   if(ks.length>=2)return A('qc',{cmb:[ks[0],ks[1]]});if(ks.length==1&&(q[ks[0]]|0)>=2)return A('qc',{cmb:[ks[0],ks[0]]})}}
+ let best=null,bs=0;
+ (u.sk||[]).forEach(id=>{const k=SKL[id];if(!k||(u.cd[id]|0)>0||id=='phx')return;const c=cst(id,null);if((u[c.r]|0)<c.v)return;let sc=0,T=E[t],v=k.v||1;
+  if(['dmg','mag'].includes(k.k))sc=v*2+(T&&T.hp<=v?6:0);else if(k.k=='slow'||k.k=='psn')sc=3+v;else if(k.k=='heal')sc=hr<.6?9:-1;else if(k.k=='gheal')sc=alive(U).some(i=>U[i].hp/U[i].mhp<.6)?8:-1;
+  else if(['guard','taunt','eva','regen','intc'].includes(k.k))sc=hr<.5?4:(u.hp/u.mhp<.5?3:.5);else if(['bind','freeze','petr'].includes(k.k))sc=T&&!T.fz&&!T.bd?5:-1;else if(k.k=='mark')sc=T&&!T.mk?3:-1;else if(k.k=='haste'||k.k=='echo')sc=2;
+  sc+=Math.random()*2;if(sc>bs){bs=sc;best=id}});
+ if(u.gp&&!(u.cd.gp|0)&&(u.mp|0)>=(u.gp.mp|0)&&Math.random()<.5&&E[t])return A('gp');
+ if(best&&bs>3.2&&Math.random()<.8){const k=SKL[best];return A(best,{ay:hurt})}
+ return A('atk')}
+async function botLoop(){if(!R||!R.bot||R.botBusy)return;R.botBusy=true;const me0=R;
+ try{while(R===me0&&!R.st.win&&R.st.turn==R.o&&!R.fin){await tick(rnd(900,1600));if(R!==me0)break;while(R===me0&&(R.busy||R.cd))await tick(250);if(R!==me0||R.st.win||R.st.turn!=R.o)break;
+  const sq=R.st.seq;let m=botPick();await act(m.a,false,{t:m.t,a:m.ay,cmb:m.cmb});
+  if(R===me0&&R.st.seq==sq){const al=alive(R.st.u[R.me]);await act('atk',false,{t:al[0],a:0});if(R===me0&&R.st.seq==sq)break}}}
+ finally{if(R===me0)R.botBusy=false}}
+setInterval(()=>{if(R&&R.bot&&!R.cd&&!R.busy&&!R.botBusy&&R.st.turn==R.o&&!R.st.win)botLoop()},700);
+window.startBotDuel=function(){try{const mine=C().team?C().team():[];if(!mine.length)return false;botWire();
+  const tb=botTeam(mine),id='bot_'+Date.now(),nm='Bot '+(typeof HN!=='undefined'?pick(HN):'Rival'),
+  r={id,a:(C().myUid&&C().myUid())||'yo',b:'bot',aN:C().name||'Tú',bN:nm,ta:mine,tb,ua:C().supplies(),ub:botSup(tb),estado:'activa',tipo:'bot',t:Date.now()};
+  BD[id]={doc:Object.assign({},r),cb:null};dispatchEvent(new CustomEvent('cloudbattle',{detail:{r,me:r.a}}));if(R&&R.id==id)R.bot=true;return true}catch(e){console.warn(e);return false}};
 /* animación de una jugada (propia o recibida): mismo ataque que las aventuras */
 async function play(ev,before,after){await play0(ev,before,after);
  try{if(ev&&ev.px&&$$('pvM')&&window.aqPx){const sd=ev.px.s,ix=ev.px.i,m=sd==R.me,e=$$((m?'pvh':'pvm')+ix);
@@ -5140,7 +5190,7 @@ async function play0(ev,before,after){if(!ev||!$$('pvM'))return;const id=(s,i)=>
  finally{document.querySelectorAll('#pvb .pv-tg').forEach(x=>x.classList.remove('pv-tg'));document.querySelectorAll('#pvb .pvan').forEach(x=>x.remove())}}
 /* ---------- fin del duelo ---------- */
 async function finish(){if(!R||R.fin)return;R.fin=1;cdStop();const won=R.st.win==R.me;let rk=null;
- try{if(R.tipo!='amistad')rk=await window.arenaDuel({won,id:R.id,oppUid:R.ou,oppName:R.rn})}catch(e){}
+ try{if(R.tipo!='amistad'&&R.tipo!='bot')rk=await window.arenaDuel({won,id:R.id,oppUid:R.ou,oppName:R.rn})}catch(e){}
  R.res=`<div style="width:100%;text-align:center"><b>${won?'¡Victoria!':'Derrota'}</b>${rk?`<br><span class="m">${rk.gain>0?'+':''}${rk.gain} pts de Arena · +${rk.pr} prestigio${rk.star?(rk.up?' · ¡subes de rango!':' · ¡nueva estrella!'):''}</span>`:''}</div><button class="pri" style="width:100%" onclick="PVB.close()">Continuar</button>`;R.rk=rk;try{banner(won?'VICTORIA':'DERROTA')}catch(e){}upd();if(rk&&window.arenaFx)setTimeout(()=>arenaFx(rk),250)}
 function close(){if(!R)return;const r=R;cdStop();const sw=$$('pvsw');if(sw)sw.remove();R=null;clearInterval(r.iv);try{r.un&&r.un()}catch(e){}const e=$$('pvb');if(e)e.remove();try{C().endBattle(r.id)}catch(e){}}
 const AQN={qv:'Poción de vida',qm:'Poción de maná',qb:'Bombacitadora',qz:'Mezcla inestable'},AQK={qv:'vida',qm:'mana',qb:'bomb'};
@@ -6587,6 +6637,7 @@ header #cfgb{grid-column:2;grid-row:1}
 #cfgw .cfg-v span{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--m)}
 #cfgw .cfg-sw{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;padding:0;border-radius:999px;border:1px solid var(--l);background:var(--l);position:relative;cursor:pointer;transition:background .15s}
 #cfgw .cfg-sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--t);transition:transform .15s}
+#cfgdev{display:flex;gap:10px}#cfgw .cfg-dv{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;border:1.5px solid var(--l);background:transparent;color:var(--m);font-size:12px}#cfgw .cfg-dv.on{border-color:var(--a);color:var(--a);background:color-mix(in srgb,var(--a) 10%,transparent)}
 #cfgw .cfg-sw:checked{background:var(--a);border-color:var(--a)}
 #cfgw .cfg-sw:checked::after{transform:translateX(18px)}
 #cfgw .cfg-f{display:flex;gap:8px;justify-content:space-between;margin-top:16px}
@@ -6646,6 +6697,8 @@ function render(){
  <div class="cfg-h"><h1>Configuración</h1><button class="cfg-x" onclick="CFGU.close()" aria-label="Cerrar">✕</button></div>
  <div class="m cfg-ver">Versión ${window.APP_VERSION}</div>
  <span class="m">Se guarda en este dispositivo y vale para todas tus partidas.</span>
+ <div class="cfg-s">Dispositivo</div>
+ <div class="cfg-r"><div id="cfgdev">${[['tv','Televisor'],['phone','Celular'],['pc','Computador']].map(([k,n])=>`<button class="cfg-dv${(window.__DEV==k)?' on':''}" onclick="CFGU.dev('${k}')" aria-label="${n}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${({tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 16v4M15 16v4"/>'})[k]}</svg><span>${n}</span></button>`).join('')}</div><small class="m" style="display:block;margin-top:8px">${window.__DEVSET?'Elegiste manualmente este dispositivo.':'Detectado automáticamente.'} ${window.__DEVSET?'<a href="#" onclick="CFGU.dev(\'\');return false">Volver a detectar</a>':''}<br>Televisor: se maneja con las flechas y OK del control, sin mouse. Celular: modo ligero. Computador: todos los efectos.</small></div>
  <div class="cfg-s">Música</div>
  <div class="cfg-r"><div class="cfg-t"><b>Volumen general</b></div><div class="cfg-v"><input type="range" min="0" max="100" value="${mm}" oninput="CFGU.master(this.value)" aria-label="Volumen general de la música"><span id="cfgv-m">${mm}%</span></div></div>
  ${SECS.map(([k,n,d])=>{const s=CFG.mus[k];return `<div class="cfg-r"><div class="cfg-t"><span><b>${n}</b><small>${d}${has(k)?'':' · aún sin canción'}</small></span>${sw('cfgs-'+k,s.on,`CFGU.sec('${k}',this.checked)`)}</div><div class="cfg-v"><input type="range" min="0" max="100" value="${s.v}" ${s.on?'':'disabled'} id="cfgr-${k}" oninput="CFGU.secV('${k}',this.value)" aria-label="Volumen de ${n}"><span id="cfgv-${k}">${s.v}%</span></div></div>`}).join('')}
@@ -6658,6 +6711,7 @@ function render(){
  const p=w.querySelector('.cfg-p');if(p)p.scrollTop=keep}
 const $i=id=>document.getElementById(id);
 window.CFGU={
+ dev(d){try{save()}catch(e){}try{if(d)localStorage.setItem('ciudad-dev',d);else localStorage.removeItem('ciudad-dev')}catch(e){}location.replace(location.pathname+location.hash)},
  open(){if($i('cfgw'))return;const w=document.createElement('div');w.id='cfgw';w.onclick=e=>{if(e.target===w)CFGU.close()};document.body.appendChild(w);render()},
  close(){const w=$i('cfgw');if(w)w.remove();save()},
  master(v){window.mtVol&&window.mtVol(+v);const e=$i('cfgv-m');if(e)e.textContent=Math.round(v)+'%'},
@@ -8563,6 +8617,7 @@ function mark(el){if(cur&&cur!==el)cur.classList.remove('tvf');cur=el;if(!el)ret
 function move(dir){const list=cands();if(!list.length)return false;
  let from=null;if(cur&&cur.isConnected&&vis(cur)){const r=cur.getBoundingClientRect();from={x:r.left+r.width/2,y:r.top+r.height/2,r}}else if(last)from={x:last.x,y:last.y};
  if(!from){const W=innerWidth/2,H=innerHeight/2;let b=null,bd=1e12;list.forEach(c=>{const d=Math.hypot(c.cx-W,c.cy-H);if(d<bd){bd=d;b=c}});mark(b.el);return true}
+ if(dir=='N'&&from){let nb=null,nd=1e12;list.forEach(c=>{const d=Math.hypot(c.cx-from.x,c.cy-from.y);if(d<nd){nd=d;nb=c}});if(nb){mark(nb.el);return true}return false}
  let best=null,bs=1e12;
  list.forEach(c=>{if(c.el===cur)return;const dx=c.cx-from.x,dy=c.cy-from.y;let m,x;
   if(dir=='R'){m=dx;x=Math.abs(dy)}else if(dir=='L'){m=-dx;x=Math.abs(dy)}else if(dir=='D'){m=dy;x=Math.abs(dx)}else{m=-dy;x=Math.abs(dx)}
@@ -8587,6 +8642,7 @@ document.addEventListener('keydown',e=>{
 const off=()=>{if(on){on=false;if(cur)cur.classList.remove('tvf')}};
 addEventListener('pointerdown',e=>{if(e.pointerType!=='')off()},true);
 addEventListener('touchstart',off,{passive:true,capture:true});
+window.__TVNAV={ensure(){if(!on)return;try{let top=false;if(cur&&cur.isConnected&&vis(cur)){const r=cur.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);top=!!t&&(t===cur||cur.contains(t))}if(!top)move('N')}catch(e){}},start(){if(!on){on=true}if(!cur||!cur.isConnected)move('N')}};
 })();
 </script>
 <style id="patch-tv2-css">
@@ -8618,6 +8674,8 @@ var m=document.querySelector('meta[name=viewport]');if(m&&innerWidth<1000)m.setA
 var h=document.createElement('div');h.id='tvhint';h.innerHTML='<span><b>◀ ▲ ▼ ▶</b> moverse</span><span><b>OK</b> elegir</span><span><b>Atrás</b> cerrar</span>';document.body.appendChild(h);
 var t=0;function show(ms){h.classList.remove('off');clearTimeout(t);t=setTimeout(function(){h.classList.add('off')},ms)}
 show(9000);
+var n0=0;(function st(){try{window.__TVNAV&&window.__TVNAV.start()}catch(e){}if(++n0<6)setTimeout(st,1200)})();
+setInterval(function(){try{window.__TVNAV&&window.__TVNAV.ensure()}catch(e){}},900);
 document.addEventListener('keydown',function(e){if(/^Arrow/.test(e.key))show(3500)},true);
 })();
 </script>
