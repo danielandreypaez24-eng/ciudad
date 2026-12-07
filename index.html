@@ -5,7 +5,7 @@
   Si el nombre trae un número, quítalo antes de subirlo a GitHub; si no, GitHub Pages no lo muestra.
 -->
 <!--
-  VERSIÓN: 6.9.0   (se muestra en el juego, en la consola y en la configuración)
+  VERSIÓN: 6.9.2   (se muestra en el juego, en la consola y en la configuración)
   Formato  A.B.C
     A (primer número)  = contenido nuevo o contenido anterior renovado.
     B (segundo número) = cambios de dificultad, remodelaciones o estructuras nuevas (algo que no existía).
@@ -29,7 +29,7 @@
  if(on){
   document.documentElement.classList.add('perf');
   /* primera vez en este dispositivo: animaciones apagadas (se pueden volver a encender en Configuración) */
-  if(localStorage.getItem('ciudad-cfg')===null)localStorage.setItem('ciudad-cfg',JSON.stringify({anim:false}));
+  if(localStorage.getItem('ciudad-animfix')!=='1'){localStorage.setItem('ciudad-animfix','1');var cf=JSON.parse(localStorage.getItem('ciudad-cfg')||'null');if(cf&&cf.anim===false){cf.anim=true;localStorage.setItem('ciudad-cfg',JSON.stringify(cf))}}
   /* los temporizadores rápidos no corren con la pantalla apagada o la pestaña en segundo plano */
   var _si=window.setInterval;
   window.setInterval=function(f,t){var a=[].slice.call(arguments,2);
@@ -40,16 +40,14 @@
 </script>
 <style id="patch-perf-css">
 html.perf *,html.perf *::before,html.perf *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.perf .rsy,html.perf .mm-rays,html.perf .ru-rays,html.perf .sun,html.perf .lgl,html.perf .lfl{animation:none!important}
-html.perf .smk,html.perf .wsm{display:none!important}
 html.perf .bdl .bpt img,html.perf .bdl .bpt svg{filter:none!important;animation:none!important}
 html.perf .ntc,html.perf .sheet,html.perf .panel{will-change:auto}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ciudad</title>
-<meta name="app-version" content="6.9.0">
-<script id="app-version">window.APP_VERSION="6.9.0";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
+<meta name="app-version" content="6.9.2">
+<script id="app-version">window.APP_VERSION="6.9.2";console.log("%cCiudad · versión "+window.APP_VERSION,"font-weight:bold");document.addEventListener("DOMContentLoaded",function(){var v=document.createElement("div");v.id="appver";v.textContent="v"+window.APP_VERSION;document.body.appendChild(v)});</script>
 <style>#appver{position:fixed;left:6px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:1;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--m);opacity:.55;pointer-events:none;user-select:none}.cfg-ver{margin:0 0 8px;font-size:11px;letter-spacing:.06em}</style>
 <style>
 :root{--bg:#f6f5f2;--s:#fff;--t:#1c1c1c;--m:#77746d;--l:#dcd9d2;--a:#7a6236;--r:#a33a3a;--b:#3a5a8a;--k-solar:#d4a017;--k-filar:#5b2a86;--k-recursos:#5f7f7a;--k-diamantino:#c9772a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -4484,7 +4482,7 @@ addEventListener('cloudbattle',e=>{const M=mm;if(!M)return;const r=e.detail.r,ri
  setTimeout(()=>{if(mm===M)window.mmHide(false)},1500)});
 /* tutorial al desbloquear Batalla (establecimiento nivel 2) */
 window.pvpTut=()=>{const sl=[['esp','Batalla online','Con el establecimiento en nivel 2 ya puedes enfrentarte a otros jugadores. Tus héroes equipados se enfrentan por turnos a los héroes de otro jugador.'],
- ['her','Cómo se juega','1. Equipa al menos un héroe.\n2. Pulsa «Buscar rival»: el servidor busca a otro jugador que también esté buscando y os une.\n3. Elige tú cada acción de tus héroes, como en una aventura. Los botiquines y vendajes los usas cuando quieras.\n4. Con la Mochila Alquímica del Boticario también puedes usar pociones de vida, de maná y Bombacitadoras. El héroe Alquimista combina dos pociones en una mezcla inestable.'],
+ ['her','Cómo se juega','1. Equipa al menos un héroe.\n2. Pulsa «Buscar rival»: el servidor busca a otro jugador que también esté buscando y os une. Si en 30 segundos no aparece nadie, juegas contra un rival de práctica (también da puntos de Arena y prestigio).\n3. Elige tú cada acción de tus héroes, como en una aventura. Los botiquines y vendajes los usas cuando quieras.\n4. Con la Mochila Alquímica del Boticario también puedes usar pociones de vida, de maná y Bombacitadoras. El héroe Alquimista combina dos pociones en una mezcla inestable.'],
  ['rk4','Rangos y puntos','Cada duelo suma o resta puntos de Arena y da prestigio de la temporada. Ganas estrellas y subes por 8 rangos, de Aspirante a Valhárico; cada estrella y cada rango te dan diamantino. Las batallas de amistad no suman puntos.']];
  let k=0;const show=()=>{const s=sl[k],ico=s[0]=='esp'?`<svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor">${SI.esp}</svg>`:ic(s[0],46);
   $('ov').innerHTML=`<div class="sheet"><div class="panel ptut"><div class="pt-i">${ico}</div><h2>${s[1]}</h2><p>${s[2].replace(/\n/g,'<br>')}</p>${k==2?`<div class="pt-r">${window.arenaTutRow?arenaTutRow():''}</div>`:''}<div class="pt-d">${sl.map((_,j)=>`<i class="${j==k?'on':''}"></i>`).join('')}</div><div class="pt-b"><button id="ptn" class="pri">${k<2?'Siguiente':'Ver Batalla'}</button><button id="pts">${k<2?'Omitir':'Después'}</button></div></div></div>`;
@@ -4540,7 +4538,7 @@ let lastPub='',lastNm=null;
 function push(){const a=ensure();if(!a||!C()||!C().name||!C().arenaPut)return;if(lastNm!==C().name){lastNm=C().name;lastPub=''}const p=pub(a),k=JSON.stringify(p);if(k===lastPub)return;lastPub=k;C().arenaPut(p).catch(()=>{lastPub=''})}
 /* ---------- resultado de un duelo (fórmula centralizada) ---------- */
 window.arenaDuel=async o=>{const a=ensure();if(!a||a.ids.includes(o.id))return null;a.ids.push(o.id);a.ids=a.ids.slice(-40);
- let ol=null;try{const p=await Promise.race([C().viewOf(o.oppUid),new Promise(r=>setTimeout(()=>r(null),2500))]);if(p&&p.arena&&Number.isFinite(p.arena.lv))ol=clamp(p.arena.lv|0,0,N-1)}catch(e){}
+ let ol=null;try{const p=o.oppUid=='bot'?null:await Promise.race([C().viewOf(o.oppUid),new Promise(r=>setTimeout(()=>r(null),2500))]);if(p&&p.arena&&Number.isFinite(p.arena.lv))ol=clamp(p.arena.lv|0,0,N-1)}catch(e){}
  const b=levelOf(a),diff=(ol==null?b:ol)-b;let d,pr;
  if(o.won){d=clamp(Math.round(CFG.win.base+diff*CFG.win.adjPer),CFG.win.base+CFG.win.adjMin,CFG.win.base+CFG.win.adjMax);pr=CFG.pr.win+(diff>=CFG.pr.upsetGap?CFG.pr.upset:0);a.w++;a.sea.w++}
  else{d=-clamp(Math.round(CFG.loss.base-diff*CFG.loss.adjPer),CFG.loss.min,CFG.loss.max);pr=CFG.pr.loss;a.l++;a.sea.l++}
@@ -4948,9 +4946,9 @@ const clsOf=u=>(typeof CLS!=='undefined'?(CLS[u.cls]||CLS.guerrero):{n:'Héroe',
 const front=u=>clsOf(u).pos=='Primera línea',melee=u=>u.cls=='guerrero'||u.cls=='escudero';
 const isPhys=id=>typeof PHYS!=='undefined'&&PHYS.has(id);
 /* habilidad efectiva del jugador local: rango del Caldero (potencia, recarga, coste) + bono de nivel, igual que en Aventuras */
-const effSk=(id,u)=>{const k=SKL[id];if(!k||!u)return k;try{const h=S.heroes.find(x=>x.n==u.n);if(!h)return k;const r=skRank(h,id);let e=r>1?skEff(k,r):k;if(['dmg','mag','slow','psn'].includes(k.k)&&lvPow(h)>0)e={...e,v:(e.v||0)+lvPow(h)};return e}catch(e){return k}};
+const effSk=(id,u)=>{const k=SKL[id];if(!k||!u)return k;if(u.bot)return ['dmg','mag','slow','psn'].includes(k.k)?{...k,v:Math.round((k.v||1)*(u.bm||1))+Math.floor((u.lv|0)/4)}:k;try{const h=S.heroes.find(x=>x.n==u.n);if(!h)return k;const r=skRank(h,id);let e=r>1?skEff(k,r):k;if(['dmg','mag','slow','psn'].includes(k.k)&&lvPow(h)>0)e={...e,v:(e.v||0)+lvPow(h)};return e}catch(e){return k}};
 const cst=(id,u)=>{if(id=='gp')return{r:'st',v:0};const k=u?effSk(id,u):SKL[id];return{r:isPhys(id)?'st':'mp',v:k.mp|0}};
-const mkU=x=>{const cls=x.cls||'guerrero',lv=x.lv|0,s=stOf(cls,lv);return{n:x.n,cls,lv,col:(typeof HCOL!=='undefined'&&HCOL.includes(x.col))?x.col:'',atk:x.atk|0,hp:x.hp|0,mhp:x.hp|0,mp:x.mp|0,mmp:x.mp|0,st:s,mst:s,sk:(x.sk||[]).filter(id=>typeof SKL!=='undefined'&&SKL[id]&&OK.includes(SKL[id].k)),gp:x.gp||null,g:0,tk:0,eva:0,rg:0,pz:0,mk:0,cd:{}}};
+const mkU=x=>{const cls=x.cls||'guerrero',lv=x.lv|0,s=stOf(cls,lv);return{n:x.n,cls,lv,col:(typeof HCOL!=='undefined'&&HCOL.includes(x.col))?x.col:'',atk:x.atk|0,hp:x.hp|0,mhp:x.hp|0,mp:x.mp|0,mmp:x.mp|0,st:s,mst:s,sk:(x.sk||[]).filter(id=>typeof SKL!=='undefined'&&SKL[id]&&OK.includes(SKL[id].k)),gp:x.gp||null,g:0,tk:0,eva:0,rg:0,pz:0,mk:0,bot:x.bot?1:0,bm:+x.bm||0,cd:{}}};
 const alive=a=>a.map((u,i)=>u.hp>0?i:-1).filter(i=>i>=0);
 const ord=a=>alive(a); /* orden de actuación: de izquierda a derecha, como se ven las tarjetas */ /* orden de actuación: más rápido primero */
 const opp=s=>s=='a'?'b':'a';
@@ -5117,17 +5115,19 @@ function botWire(){const c=window.Cloud;if(!c||c.__botw)return;c.__botw=1;const 
  c.battleSet=async(id,p)=>{if(isBt(id)){const h=BD[id];if(!h)return;Object.assign(h.doc,p);if(h.cb)h.cb({id,...h.doc});return}return bs(id,p)};
  c.endBattle=async id=>{if(isBt(id)){delete BD[id];return}return eb(id)}}
 const BPREF={guerrero:['corte','guardia','haste','g_pv'],escudero:['guardia','heal','e_pv','e_in'],arquero:['corte','psn','a_mk','haste'],mago:['bola','helada','heal','m_fz'],alquimista:['bola','heal','psn','helada']};
-function botTeam(mine){const n=Math.max(1,Math.min(3,mine.length)),out=[],cls0=['guerrero','escudero','arquero','mago'];
- for(let i=0;i<n;i++){const m=mine[i%mine.length],strong=Math.random()<.15,rf=(strong?1.25+Math.random()*.25:.9+Math.random()*.2);
-  let cls=pick(cls0);if(n>1&&i==n-1&&Math.random()<.4&&typeof CLS!=='undefined'&&CLS.alquimista)cls='alquimista';
-  const lv=Math.max(0,(m.lv|0)+rnd(-1,1)+(strong?rnd(2,4):0)),pool=(BPREF[cls]||['corte']).filter(id=>SKL[id]),sk=[];
-  while(pool.length&&sk.length<(lv>=6?3:2)){const id=pool.splice(rnd(0,pool.length-1),1)[0];sk.push(id)}
+const NK=['Sombra','Lobo','Fenix','Titan','Kiwi','Rayo','Nova','Zorro','Drako','Luna','Atlas','Brujo','Cobra','Halcon','Ikaro','Jaguar','Kraken','Leon','Mistico','Neo'];
+function botName(){const n=pick(typeof HN!=='undefined'?HN:['Alex']),k=pick(NK),d=rnd(1,99),f=[()=>n+d,()=>k+'_'+n,()=>n+'_'+k,()=>k+d,()=>n+k+rnd(1,9),()=>'xX'+k+'Xx',()=>n.toLowerCase()+rnd(2005,2012),()=>k+'.'+n];return pick(f)()}
+function botTeam(mine){const n=Math.max(1,Math.min(3,mine.length)),out=[],cls0=['guerrero','escudero','arquero','mago'],alqOn=typeof CLS!=='undefined'&&CLS.alquimista&&Math.random()<(n>1?.6:.2);
+ for(let i=0;i<n;i++){const m=mine[i%mine.length],r0=Math.random(),adv=r0<.1?1.4:(r0<.8?1.4+Math.random()*.1:1.55+Math.random()*.15); /* siempre al menos +40 % */
+  let cls=pick(cls0);if(alqOn&&i==n-1)cls='alquimista';
+  const lv=Math.max(0,(m.lv|0)+rnd(0,2)+(adv>1.55?rnd(1,3):0)),pool=(BPREF[cls]||['corte']).filter(id=>SKL[id]),sk=[];
+  while(pool.length&&sk.length<(lv>=6?4:3)){const id=pool.splice(rnd(0,pool.length-1),1)[0];sk.push(id)}
   if(typeof CSK!=='undefined'&&CSK[cls])CSK[cls].forEach(x=>{if(lv>=x[0]&&SKL[x[1]]&&!sk.includes(x[1]))sk.push(x[1])});
-  const mp=Math.max(2,Math.round((m.mp||3)*rf));
-  out.push({n:(typeof HN!=='undefined'?pick(HN):'Bot'+i),atk:Math.max(1,Math.round((m.atk||2)*rf)),hp:Math.max(4,Math.round((m.hp||6)*rf)),lv,col:'',cls,mp,sk,gp:null})}
+  const atk=Math.max(2,Math.round((m.atk||2)*adv)),mp=Math.max(3,Math.round((m.mp||3)*adv));
+  out.push({n:botName(),atk,hp:Math.max(5,Math.round((m.hp||6)*adv)),lv,col:(typeof HCOL!=='undefined'&&HCOL.length?pick(HCOL):''),cls,mp,sk,bot:1,bm:adv,gp:Math.random()<.6?{mp:2,d:Math.round(atk*1.3)+1,ig:0}:null})}
  return out}
-function botSup(team){const has=team.some(h=>h.cls=='alquimista'),boti=Math.random()<.75;
- return{v:boti?rnd(1,4):0,b:boti?rnd(0,2):0,q:has?{vida:rnd(1,3),bomb:rnd(0,2),mana:rnd(0,2)}:{vida:0,bomb:0,mana:0}}}
+function botSup(team){const has=team.some(h=>h.cls=='alquimista'),boti=Math.random()<.9;
+ return{v:boti?rnd(2,5):0,b:boti?rnd(1,3):0,q:has?{vida:rnd(2,4),bomb:rnd(1,3),mana:rnd(1,3)}:{vida:0,bomb:0,mana:0}}}
 function botPick(){const st=R.st,B=R.o,Mi=R.me,U=st.u[B],E=st.u[Mi],u=U[st.ai],sp=st.sup[B]||{v:0,b:0,q:{}},q=sp.q||{};
  const al=alive(E).sort((x,y)=>E[x].hp-E[y].hp),tk=al.filter(i=>E[i].tk>0);let t=tk.length?tk[0]:(Math.random()<.2?pick(al):al[0]);
  const hurt=alive(U).sort((x,y)=>U[x].hp/U[x].mhp-U[y].hp/U[y].mhp)[0],H=U[hurt],hr=H.hp/H.mhp,miss=H.mhp-H.hp;
@@ -5145,7 +5145,7 @@ function botPick(){const st=R.st,B=R.o,Mi=R.me,U=st.u[B],E=st.u[Mi],u=U[st.ai],s
   else if(['guard','taunt','eva','regen','intc'].includes(k.k))sc=hr<.5?4:(u.hp/u.mhp<.5?3:.5);else if(['bind','freeze','petr'].includes(k.k))sc=T&&!T.fz&&!T.bd?5:-1;else if(k.k=='mark')sc=T&&!T.mk?3:-1;else if(k.k=='haste'||k.k=='echo')sc=2;
   sc+=Math.random()*2;if(sc>bs){bs=sc;best=id}});
  if(u.gp&&!(u.cd.gp|0)&&(u.mp|0)>=(u.gp.mp|0)&&Math.random()<.5&&E[t])return A('gp');
- if(best&&bs>3.2&&Math.random()<.8){const k=SKL[best];return A(best,{ay:hurt})}
+ if(best&&bs>2.6&&Math.random()<.9){const k=SKL[best];return A(best,{ay:hurt})}
  return A('atk')}
 async function botLoop(){if(!R||!R.bot||R.botBusy)return;R.botBusy=true;const me0=R;
  try{while(R===me0&&!R.st.win&&R.st.turn==R.o&&!R.fin){await tick(rnd(900,1600));if(R!==me0)break;while(R===me0&&(R.busy||R.cd))await tick(250);if(R!==me0||R.st.win||R.st.turn!=R.o)break;
@@ -5154,7 +5154,7 @@ async function botLoop(){if(!R||!R.bot||R.botBusy)return;R.botBusy=true;const me
  finally{if(R===me0)R.botBusy=false}}
 setInterval(()=>{if(R&&R.bot&&!R.cd&&!R.busy&&!R.botBusy&&R.st.turn==R.o&&!R.st.win)botLoop()},700);
 window.startBotDuel=function(){try{const mine=C().team?C().team():[];if(!mine.length)return false;botWire();
-  const tb=botTeam(mine),id='bot_'+Date.now(),nm='Bot '+(typeof HN!=='undefined'?pick(HN):'Rival'),
+  const tb=botTeam(mine),id='bot_'+Date.now(),nm=botName(),
   r={id,a:(C().myUid&&C().myUid())||'yo',b:'bot',aN:C().name||'Tú',bN:nm,ta:mine,tb,ua:C().supplies(),ub:botSup(tb),estado:'activa',tipo:'bot',t:Date.now()};
   BD[id]={doc:Object.assign({},r),cb:null};dispatchEvent(new CustomEvent('cloudbattle',{detail:{r,me:r.a}}));if(R&&R.id==id)R.bot=true;return true}catch(e){console.warn(e);return false}};
 /* animación de una jugada (propia o recibida): mismo ataque que las aventuras */
@@ -5190,7 +5190,7 @@ async function play0(ev,before,after){if(!ev||!$$('pvM'))return;const id=(s,i)=>
  finally{document.querySelectorAll('#pvb .pv-tg').forEach(x=>x.classList.remove('pv-tg'));document.querySelectorAll('#pvb .pvan').forEach(x=>x.remove())}}
 /* ---------- fin del duelo ---------- */
 async function finish(){if(!R||R.fin)return;R.fin=1;cdStop();const won=R.st.win==R.me;let rk=null;
- try{if(R.tipo!='amistad'&&R.tipo!='bot')rk=await window.arenaDuel({won,id:R.id,oppUid:R.ou,oppName:R.rn})}catch(e){}
+ try{if(R.tipo!='amistad')rk=await window.arenaDuel({won,id:R.id,oppUid:R.ou,oppName:R.rn})}catch(e){}
  R.res=`<div style="width:100%;text-align:center"><b>${won?'¡Victoria!':'Derrota'}</b>${rk?`<br><span class="m">${rk.gain>0?'+':''}${rk.gain} pts de Arena · +${rk.pr} prestigio${rk.star?(rk.up?' · ¡subes de rango!':' · ¡nueva estrella!'):''}</span>`:''}</div><button class="pri" style="width:100%" onclick="PVB.close()">Continuar</button>`;R.rk=rk;try{banner(won?'VICTORIA':'DERROTA')}catch(e){}upd();if(rk&&window.arenaFx)setTimeout(()=>arenaFx(rk),250)}
 function close(){if(!R)return;const r=R;cdStop();const sw=$$('pvsw');if(sw)sw.remove();R=null;clearInterval(r.iv);try{r.un&&r.un()}catch(e){}const e=$$('pvb');if(e)e.remove();try{C().endBattle(r.id)}catch(e){}}
 const AQN={qv:'Poción de vida',qm:'Poción de maná',qb:'Bombacitadora',qz:'Mezcla inestable'},AQK={qv:'vida',qm:'mana',qb:'bomb'};
